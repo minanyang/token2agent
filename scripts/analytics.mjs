@@ -105,7 +105,7 @@ export const weeklyTotals = (dates) => {
 	return weeks;
 };
 
-const isHome = (path) => /^\/(en\/)?$/.test(path ?? '');
+const isHome = (path) => /^\/((en|zh-cn)\/)?$/.test(path ?? '');
 
 /** Page views that land on a home page from outside the site, and page views reached by a link on a home page. */
 export const homeClickThrough = (pages) => {
@@ -389,8 +389,9 @@ function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 	);
 	if (sitemap.error) add({ kind: 'warning', text: `Sitemap coverage skipped: ${sitemap.error}` });
 	else {
-		const zh = sitemap.paths.filter((path) => !path.startsWith('/en/'));
+		const cn = sitemap.paths.filter((path) => path.startsWith('/zh-cn/'));
 		const en = sitemap.paths.filter((path) => path.startsWith('/en/'));
+		const zh = sitemap.paths.filter((path) => !cn.includes(path) && !en.includes(path));
 		const listed = new Set(sitemap.paths);
 		const fetched = (category, name) =>
 			new Set(
@@ -399,14 +400,14 @@ function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 					.map((r) => r.dimensions.clientRequestPath)
 					.filter((path) => listed.has(path)),
 			);
-		const cover = (set) => [`${set.size} / ${sitemap.paths.length}`, pct(set.size, sitemap.paths.length), `${zh.filter((x) => set.has(x)).length} / ${zh.length}`, `${en.filter((x) => set.has(x)).length} / ${en.length}`];
+		const cover = (set) => [`${set.size} / ${sitemap.paths.length}`, pct(set.size, sitemap.paths.length), `${zh.filter((x) => set.has(x)).length} / ${zh.length}`, `${cn.filter((x) => set.has(x)).length} / ${cn.length}`, `${en.filter((x) => set.has(x)).length} / ${en.length}`];
 		grid(
 			'Sitemap coverage by AI and search crawlers',
-			['Category › bot', 'Sitemap pages fetched', 'Coverage', 'Chinese pages', 'English pages'],
+			['Category › bot', 'Sitemap pages fetched', 'Coverage', 'Traditional Chinese pages', 'Simplified Chinese pages', 'English pages'],
 			bots
 				.filter((b) => crawlerCategories.includes(b.category) && b.pages)
 				.map((b) => [b.key, ...cover(fetched(b.category, b.name))]),
-			{ from: 'botPages', note: `The live sitemap lists ${sitemap.paths.length} pages (${zh.length} Chinese, ${en.length} English). Only verified bots count.` },
+			{ from: 'botPages', note: `The live sitemap lists ${sitemap.paths.length} pages (${zh.length} Traditional Chinese, ${cn.length} Simplified Chinese, ${en.length} English). Only verified bots count.` },
 		);
 		const anyAi = new Set(aiCategories.flatMap((c) => [...fetched(c)]));
 		list(
@@ -446,7 +447,7 @@ function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 			['Asked for Markdown', total(log.served.filter((r) => r.wants), (r) => r.n), 'Accept prefers text/markdown'],
 			['Served Markdown', total(log.served.filter((r) => r.served === 'markdown'), (r) => r.n), 'through content negotiation'],
 			['.md and llms.txt fetched', total(log.mdFiles, (r) => r.n), 'requested by URL'],
-			['Language redirects', total(log.served.filter((r) => r.served === 'redirect'), (r) => r.n), 'root pages sent to /en/'],
+			['Language redirects', total(log.served.filter((r) => r.served === 'redirect'), (r) => r.n), 'root pages sent to /en/ or /zh-cn/'],
 		]);
 		list('Requests by what was served', tally(log.served, (r) => r.served, (r) => r.n), { of: handled });
 		list('Markdown served by negotiation, by agent', tally(log.markdown, label, (r) => r.n), { limit: 20 });
@@ -466,8 +467,8 @@ function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 		['Page views', s.humanViews, delta('humanViews')],
 		['Visits', s.humanVisits, delta('humanVisits')],
 		['Page views per visit', s.humanVisits ? (s.humanViews / s.humanVisits).toFixed(2) : '-'],
-		['Home page share', pct(total(d.pages.filter(entry)), s.humanViews), `${total(d.pages.filter(entry))} of ${s.humanViews} page views on / or /en/`],
-		['Home page click-through', pct(home.onward, home.landings), `${home.onward} page views reached from / or /en/ per ${home.landings} landings there from outside the site`],
+		['Home page share', pct(total(d.pages.filter(entry)), s.humanViews), `${total(d.pages.filter(entry))} of ${s.humanViews} page views on /, /en/ or /zh-cn/`],
+		['Home page click-through', pct(home.onward, home.landings), `${home.onward} page views reached from /, /en/ or /zh-cn/ per ${home.landings} landings there from outside the site`],
 	]);
 	list(
 		'Pages opened from the home page',
