@@ -52,6 +52,7 @@ if (route.id === '' || route.id === 'en') {
 			isAccessibleForFree: true,
 			license: course.license,
 			position: Number(stageMatch[1]) + 1,
+			...(route.lastUpdated && { dateModified: route.lastUpdated.toISOString() }),
 			isPartOf: { '@id': course['@id'] },
 		});
 	}

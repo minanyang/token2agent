@@ -14,10 +14,12 @@
     "deploy": "astro build && wrangler deploy",
     "check:links": "node scripts/check-links.mjs",
     "analytics": "node scripts/analytics.mjs",
-    "search-console": "node scripts/search-console.mjs"
+    "search-console": "node scripts/search-console.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.10",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "astro": "^7.3.6",
     "js-tiktoken": "^1.0.21",
     "sharp": "^0.35.3"

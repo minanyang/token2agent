@@ -1,6 +1,17 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { execSync } from 'node:child_process';
+
+// "Last updated" dates come from git history. A shallow clone would stamp every page with the newest commit's date,
+// so show no dates rather than wrong ones.
+const fullGitHistory = (() => {
+	try {
+		return execSync('git rev-parse --is-shallow-repository', { encoding: 'utf8' }).trim() === 'false';
+	} catch {
+		return false;
+	}
+})();
 
 const stage = (n, slug) => ({ slug: `stages/s${String(n).padStart(2, '0')}-${slug}` });
 
@@ -14,18 +25,17 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/minanyang/token2agent' }],
 			head: [
 				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
-				{ tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true } },
-				{
-					tag: 'link',
-					attrs: {
-						rel: 'stylesheet',
-						href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap',
-					},
-				},
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
 			],
-			customCss: ['./src/styles/custom.css'],
+			// Self-hosted: a render-blocking Google Fonts stylesheet stalls first paint where Google is unreachable (mainland China).
+			customCss: [
+				'@fontsource/jetbrains-mono/400.css',
+				'@fontsource/jetbrains-mono/500.css',
+				'@fontsource/jetbrains-mono/700.css',
+				'./src/styles/custom.css',
+			],
+			lastUpdated: fullGitHistory,
 			// x-default → English, hreflang="zh" → zh-TW (see the file).
 			routeMiddleware: './src/routeData.ts',
 			components: {
