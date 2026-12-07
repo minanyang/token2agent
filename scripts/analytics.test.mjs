@@ -6,10 +6,12 @@ import {
 	crawlerName,
 	isOutdated,
 	latestVersions,
+	missingPageLoads,
 	selfTriggered,
 	sitemapLocs,
 	sourceClass,
 	truncatedQueries,
+	weeklyTotals,
 } from './analytics.mjs';
 
 const iphone13 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1';
@@ -64,4 +66,17 @@ test('sitemap locations are read and unescaped', () => {
 test('a query that fills its limit is reported as cut off', () => {
 	const results = { full: [1, 2, 3], partial: [1], single: [1] };
 	assert.deepEqual(truncatedQueries(results, { full: 3, partial: 3, single: 1 }), ['full']);
+});
+
+test('no page loads alongside Web Vitals means the page loads are missing', () => {
+	assert.equal(missingPageLoads({ pages: [], vitals: [{}] }), true);
+	assert.equal(missingPageLoads({ pages: [{}], vitals: [{}] }), false);
+	assert.equal(missingPageLoads({ pages: [], vitals: [] }), false);
+});
+
+test('daily Search Console rows become whole weeks ending on the last day', () => {
+	const day = (n, impressions, position) => ({ keys: [`2026-11-${String(n).padStart(2, '0')}`], clicks: n === 9 ? 1 : 0, impressions, position });
+	const dates = Array.from({ length: 9 }, (_, i) => day(i + 1, i === 8 ? 30 : 10, i === 8 ? 40 : 10));
+	assert.deepEqual(weeklyTotals(dates), [{ from: '2026-11-03', to: '2026-11-09', clicks: 1, impressions: 90, position: 20 }]);
+	assert.equal(weeklyTotals([day(1, 0, 0), ...dates.slice(0, 6).map((r) => ({ ...r, impressions: 0 }))])[0].position, null);
 });

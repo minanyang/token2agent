@@ -87,6 +87,26 @@ export const truncatedQueries = (results, limits) =>
 		.filter(([name, limit]) => limit > 1 && (results[name]?.length ?? 0) >= limit)
 		.map(([name]) => name);
 
+/** Web Analytics occasionally returns no page loads for a window it has Web Vitals for; those page views are missing, not zero. */
+/** Daily Search Console rows (oldest first) as 7-day totals ending on the last day, newest last; position is impression-weighted. */
+export const weeklyTotals = (dates) => {
+	const weeks = [];
+	for (let end = dates.length; end >= 7; end -= 7) {
+		const days = dates.slice(end - 7, end);
+		const impressions = days.reduce((n, r) => n + r.impressions, 0);
+		weeks.unshift({
+			from: days[0].keys[0],
+			to: days.at(-1).keys[0],
+			clicks: days.reduce((n, r) => n + r.clicks, 0),
+			impressions,
+			position: impressions ? days.reduce((n, r) => n + r.position * r.impressions, 0) / impressions : null,
+		});
+	}
+	return weeks;
+};
+
+export const missingPageLoads = (results) => results.pages.length === 0 && results.vitals.length > 0;
+
 // ---- Data collection ----
 
 const tally = (rows, key, weight = (r) => r.count) => {
@@ -263,7 +283,7 @@ const list = (title, entries, { limit = 10, of, note, from } = {}) =>
 	add({ kind: 'list', title, note, of, from, rows: entries.slice(0, limit), more: Math.max(0, entries.length - limit) });
 const grid = (title, head, rows, { note, from, wide = true } = {}) => add({ kind: 'grid', title, head, rows, note, from, wide });
 
-function build({ days, since, until, d, prev, sitemap, gsc, log }) {
+function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 	const { latest, ai, scans, summary: s } = analyse(d);
 	const p = prev && analyse(prev).summary;
 	const delta = (k) => {
@@ -285,6 +305,9 @@ function build({ days, since, until, d, prev, sitemap, gsc, log }) {
 	);
 	if (d.truncated.length)
 		add({ kind: 'warning', text: `These queries hit their row limit, so tables built from them are incomplete: ${d.truncated.join(', ')}.` });
+	for (const [results, label] of [[d, 'this period'], [prev, 'the previous period']])
+		if (results && missingPageLoads(results))
+			add({ kind: 'warning', text: `Web Analytics returned no page loads for ${label} but did return Web Vitals, so its human numbers are missing, not zero. Run the report again.` });
 	stats([
 		['Zone requests', s.allRequests, delta('allRequests')],
 		['Zone page views', s.zonePageViews, `${s.zoneVisits.toLocaleString('en-US')} zone visits · ${delta('zonePageViews')}`],
@@ -470,6 +493,13 @@ function build({ days, since, until, d, prev, sitemap, gsc, log }) {
 			['Average position', t.position ? t.position.toFixed(1) : '-'],
 		]);
 		const gscRows = (rows) => rows.slice(0, 20).map((r) => [r.keys[0].replace(origin, ''), r.clicks, r.impressions, `${(r.ctr * 100).toFixed(1)}%`, r.position.toFixed(1)]);
+		if (!gscWeeks.error)
+			grid(
+				'Last four weeks',
+				['Week', 'Clicks', 'Impressions', 'Average position'],
+				gscWeeks.map((w) => [`${w.from} → ${w.to}`, w.clicks, w.impressions, w.position ? w.position.toFixed(1) : '-']),
+				{ note: 'Position is the impression-weighted average of daily positions. It falls when Google starts showing pages for broader queries at lower ranks, even if no page lost rank.', wide: false },
+			);
 		grid('Top queries', ['Query', 'Clicks', 'Impressions', 'CTR', 'Position'], gscRows(gsc.current.queries), { wide: false });
 		grid('Top pages', ['Page', 'Clicks', 'Impressions', 'CTR', 'Position'], gscRows(gsc.current.pages), { wide: false });
 		grid(
@@ -626,11 +656,13 @@ export async function main(args = process.argv.slice(2)) {
 		workerLog(zone.account.id, days),
 	]);
 	const gsc = searchConsole(Math.max(1, Math.round(days)), tmpdir());
+	const trend = gsc.current?.dates.length === 28 ? gsc : searchConsole(28, tmpdir());
+	const gscWeeks = trend.error ? trend : weeklyTotals(trend.current.dates);
 
-	writeFileSync(out, build({ days, since, until, d, prev, sitemap, gsc, log }));
+	writeFileSync(out, build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }));
 	writeFileSync(
 		out.replace(/\.html?$/, '') + '.json',
-		JSON.stringify({ host, since, until, days, current: d, previous: prev, sitemap, searchConsole: gsc, workerLog: log }, null, 1),
+		JSON.stringify({ host, since, until, days, current: d, previous: prev, sitemap, searchConsole: gsc, searchConsoleWeeks: gscWeeks, workerLog: log }, null, 1),
 	);
 	console.log(out);
 }
