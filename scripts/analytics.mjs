@@ -87,7 +87,6 @@ export const truncatedQueries = (results, limits) =>
 		.filter(([name, limit]) => limit > 1 && (results[name]?.length ?? 0) >= limit)
 		.map(([name]) => name);
 
-/** Web Analytics occasionally returns no page loads for a window it has Web Vitals for; those page views are missing, not zero. */
 /** Daily Search Console rows (oldest first) as 7-day totals ending on the last day, newest last; position is impression-weighted. */
 export const weeklyTotals = (dates) => {
 	const weeks = [];
@@ -116,6 +115,7 @@ export const homeClickThrough = (pages) => {
 	};
 };
 
+/** Web Analytics occasionally returns no page loads for a window it has Web Vitals for; those page views are missing, not zero. */
 export const missingPageLoads = (results) => results.pages.length === 0 && results.vitals.length > 0;
 
 // ---- Data collection ----
