@@ -16,6 +16,7 @@
     "analytics": "node scripts/analytics.mjs",
     "search-console": "node scripts/search-console.mjs",
     "indexnow": "node scripts/indexnow.mjs",
+    "deploy:ci": "wrangler deploy && (node scripts/indexnow.mjs --changed || true)",
     "zh-cn": "node scripts/zh-cn.mjs",
     "check:zh-cn": "node scripts/zh-cn.mjs --check"
   },

@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { changedUrls } from './indexnow.mjs';
+
+test('changed lecture pages map to their URLs in every edition', () => {
+	assert.deepEqual(
+		changedUrls(['src/content/docs/stages/s09-rag.md', 'src/content/docs/zh-cn/stages/s09-rag.md', 'src/content/docs/en/index.mdx', 'src/content/docs/index.mdx']),
+		['https://token2agent.com/stages/s09-rag/', 'https://token2agent.com/zh-cn/stages/s09-rag/', 'https://token2agent.com/en/', 'https://token2agent.com/'],
+	);
+});
+
+test('a shared file means every page; scripts and docs alone mean none', () => {
+	for (const file of ['src/components/Head.astro', 'astro.config.mjs', 'worker/index.ts', 'public/og.png']) assert.equal(changedUrls([file]), 'all', file);
+	assert.deepEqual(changedUrls(['scripts/analytics.mjs', 'README.md', 'AGENTS.md']), []);
+});
