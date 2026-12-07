@@ -17,6 +17,7 @@ export const targets = [
 	['rag', 'stages/s09-rag/', ['RAG 教學', 'RAG 評估', 'RRF', 'Recall@k'], ['RAG evaluation tutorial', 'RAG evaluation metrics', 'reciprocal rank fusion', 'RRF python', 'Recall@k']],
 	['agent-evals', 'stages/s14-agent-evals/', ['AI Agent 評估', 'Agent evals 教學'], ['AI agent evaluation tutorial', 'agent trajectory evaluation']],
 	['transformer', 'stages/s02-transformer/', ['beam search'], ['beam search']],
+	['security', 'stages/s16-security/', ['prompt injection 防禦'], ['prompt injection defense']],
 	['roadmap', '', ['AI 學習路線', 'AI 学习路线', 'LLM 學習路線', 'AI Agent 學習路線'], ['AI roadmap', 'LLM learning roadmap', 'AI agent learning path']],
 ].flatMap(([topic, path, zh, en]) => [
 	{ topic, language: 'zh-TW', page: `${origin}/${path}`, keywords: zh },
