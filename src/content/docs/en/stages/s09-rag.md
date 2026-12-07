@@ -183,9 +183,14 @@ BM25 needs text split into words. That's trivial for English but not for languag
 **Hybrid**: take the top few from each side and merge them with **reciprocal rank fusion** (RRF). It only looks at each passage's rank in the two lists: passages ranked high on both sides end up high after merging. Because it only uses ranks, you don't have to reconcile two scores on different scales.
 
 <details class="deep">
-<summary>Going deeper: BM25 weights and RRF, worked through with numbers and Python</summary>
+<summary>Going deeper: BM25 weights, worked through with numbers</summary>
 
 **BM25 weights.** Out of 100 chunks, "budget" appears in 8, "design" in 20 and "the" in all 100. With the simplified log(N / number of chunks containing the term), the weights are ln(12.5) ≈ 2.53, ln(5) ≈ 1.61 and ln(1) = 0.
+
+</details>
+
+<details class="deep">
+<summary>Going deeper: reciprocal rank fusion (RRF) in Python, worked through with numbers</summary>
 
 **RRF.** A passage's score is the sum of 1 / (60 + rank) over the lists it appears in (60 is the usual constant). For example, take the top 3 from each side, with dense ranks following the cosine scores in the end-to-end example (c12 0.96, c07 0.8, c31 0.36):
 

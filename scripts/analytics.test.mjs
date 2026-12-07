@@ -4,6 +4,7 @@ import {
 	agentClass,
 	crawlPattern,
 	crawlerName,
+	homeClickThrough,
 	isOutdated,
 	latestVersions,
 	missingPageLoads,
@@ -79,4 +80,17 @@ test('daily Search Console rows become whole weeks ending on the last day', () =
 	const dates = Array.from({ length: 9 }, (_, i) => day(i + 1, i === 8 ? 30 : 10, i === 8 ? 40 : 10));
 	assert.deepEqual(weeklyTotals(dates), [{ from: '2026-11-03', to: '2026-11-09', clicks: 1, impressions: 90, position: 20 }]);
 	assert.equal(weeklyTotals([day(1, 0, 0), ...dates.slice(0, 6).map((r) => ({ ...r, impressions: 0 }))])[0].position, null);
+});
+
+test('home click-through counts outside landings on a home page and the pages opened from it', () => {
+	const row = (requestPath, refererHost, refererPath, count) => ({ count, dimensions: { requestPath, refererHost, refererPath } });
+	const pages = [
+		row('/', '', '', 10),
+		row('/en/', 'github.com', '/minanyang/token2agent', 5),
+		row('/', 'token2agent.com', '/stages/s00-big-picture/', 3),
+		row('/stages/s00-big-picture/', 'token2agent.com', '/', 2),
+		row('/en/stages/s09-rag/', 'token2agent.com', '/en/', 1),
+		row('/stages/s01-neural-networks/', 'token2agent.com', '/stages/s00-big-picture/', 4),
+	];
+	assert.deepEqual(homeClickThrough(pages), { landings: 15, onward: 3 });
 });

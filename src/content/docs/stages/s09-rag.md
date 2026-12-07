@@ -183,9 +183,14 @@ HNSW（hierarchical navigable small world）把所有向量連成一張圖，每
 **Hybrid**：兩邊各取前幾名，用 **reciprocal rank fusion**（RRF）合併：只看每個段落在兩份清單裡的名次，兩邊都排得前面的段落，合併後就排得前面。只看名次，不必處理兩種分數單位不同的問題。
 
 <details class="deep">
-<summary>深入一點：BM25 權重與 RRF 的數字例子與 Python 實作</summary>
+<summary>深入一點：BM25 權重的數字例子</summary>
 
 **BM25 權重。** 100 個 chunk 中，「預算」出現在 8 塊、「設計」出現在 20 塊、「的」出現在全部 100 塊，用簡化的 log(N / 出現塊數) 算，權重分別是 ln(12.5) ≈ 2.53、ln(5) ≈ 1.61、ln(1) = 0。
+
+</details>
+
+<details class="deep">
+<summary>深入一點：用 Python 實作 reciprocal rank fusion（RRF），附數字例子</summary>
 
 **RRF。** 每個段落的分數是它在各清單名次的 1 / (60 + 名次) 加總（60 是常用的常數）。例如兩邊各取前 3 名，dense 名次照全程例子的 cosine 分數（c12 0.96、c07 0.8、c31 0.36）：
 

@@ -105,6 +105,17 @@ export const weeklyTotals = (dates) => {
 	return weeks;
 };
 
+const isHome = (path) => /^\/(en\/)?$/.test(path ?? '');
+
+/** Page views that land on a home page from outside the site, and page views reached by a link on a home page. */
+export const homeClickThrough = (pages) => {
+	const internal = (r) => sourceClass(r.dimensions.refererHost) === 'internal';
+	return {
+		landings: total(pages.filter((r) => isHome(r.dimensions.requestPath) && !internal(r))),
+		onward: total(pages.filter((r) => !isHome(r.dimensions.requestPath) && internal(r) && isHome(r.dimensions.refererPath))),
+	};
+};
+
 export const missingPageLoads = (results) => results.pages.length === 0 && results.vitals.length > 0;
 
 // ---- Data collection ----
@@ -154,7 +165,7 @@ async function collect(api, zone, from, to) {
 			${q('unverified', 'httpRequestsAdaptiveGroups', 5000, `${t}, verifiedBotCategory: ""`, 'count dimensions { userAgent clientRequestPath edgeResponseStatus }', ', orderBy: [count_DESC]')}
 		}
 		accounts(filter: { accountTag: "${zone.account.id}" }) {
-			${q('pages', 'rumPageloadEventsAdaptiveGroups', 5000, rum, 'count sum { visits } dimensions { date requestPath refererHost countryName deviceType }')}
+			${q('pages', 'rumPageloadEventsAdaptiveGroups', 5000, rum, 'count sum { visits } dimensions { date requestPath refererHost refererPath countryName deviceType }')}
 			${q('perf', 'rumPerformanceEventsAdaptiveGroups', 1, rum, 'quantiles { firstContentfulPaintP75 pageLoadTimeP50 pageLoadTimeP75 }')}
 			${q('vitals', 'rumWebVitalsEventsAdaptiveGroups', 5000, rum, 'sum { lcpGood lcpNeedsImprovement lcpPoor inpGood inpNeedsImprovement inpPoor clsGood clsNeedsImprovement clsPoor } dimensions { requestPath deviceType largestContentfulPaintElement cumulativeLayoutShiftElement }')}
 		}
@@ -449,13 +460,20 @@ function build({ days, since, until, d, prev, sitemap, gsc, gscWeeks, log }) {
 	list('Scanner user agents', tally(scans, (r) => r.dimensions.userAgent), { limit: 8, from: 'unverified' });
 
 	section('Human readers', 'Web Analytics, bots excluded.');
-	const entry = (r) => /^\/(en\/)?$/.test(r.dimensions.requestPath);
+	const entry = (r) => isHome(r.dimensions.requestPath);
+	const home = homeClickThrough(d.pages);
 	stats([
 		['Page views', s.humanViews, delta('humanViews')],
 		['Visits', s.humanVisits, delta('humanVisits')],
 		['Page views per visit', s.humanVisits ? (s.humanViews / s.humanVisits).toFixed(2) : '-'],
 		['Home page share', pct(total(d.pages.filter(entry)), s.humanViews), `${total(d.pages.filter(entry))} of ${s.humanViews} page views on / or /en/`],
+		['Home page click-through', pct(home.onward, home.landings), `${home.onward} page views reached from / or /en/ per ${home.landings} landings there from outside the site`],
 	]);
+	list(
+		'Pages opened from the home page',
+		tally(d.pages.filter((r) => !entry(r) && sourceClass(r.dimensions.refererHost) === 'internal' && isHome(r.dimensions.refererPath)), (r) => r.dimensions.requestPath),
+		{ of: home.onward, from: 'pages' },
+	);
 	grid(
 		'By UTC day',
 		['Date', 'Page views', 'Visits'],
