@@ -1,0 +1,42 @@
+---
+# Generated from src/content/docs/showcase.mdx by scripts/zh-cn.mjs. Do not edit.
+title: 项目分享
+head:
+  - tag: title
+    content: LLM 应用与 AI agent 项目分享｜Token2Agent
+description: 看看大家用 LLM 做出来的应用与 AI agent 项目，以及怎么分享、收录条件是什么。任何人都可以开 PR 分享自己的作品，不限有没有走过这份路线。
+---
+
+import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
+
+这里展示作者分享的 LLM 应用与 agent。没有走过这份路线，也可以分享自己的作品。每个项目都会标出相关章节，想了解用到的技术，可以连过去阅读。
+
+<ShowcaseGrid />
+
+## 怎么分享
+
+1. Fork 这个网站的 [GitHub repo](https://github.com/minanyang/token2agent)。
+2. 复制 `src/data/showcase/_template.yaml`，存成 `src/data/showcase/你的项目名.yaml`（小写英文与连字号），照里面的注解填好。
+3. 开一个 Pull Request，标题写「分享：项目名」。
+
+每个项目一个文件，只填这几栏：
+
+| 字段 | 内容 |
+|---|---|
+| `name` | 项目名称，40 字以内 |
+| `summary` | 一句话说明它做什么，100 字以内 |
+| `url` | repo 或可以试用的网址 |
+| `author` | 你的名字或暱称，40 字以内 |
+| `authorUrl` | 选填：你的个人页面 |
+| `stages` | 选填：用到哪几章的主题，填章号（0–19），最多 6 个 |
+| `added` | 开 PR 的日期 |
+
+## 收录条件
+
+- 是你自己做的，或你是主要作者。
+- 和 LLM 应用或 agent 有关，打开链接就看得到它做什么：repo 有 README，或有可以试用的页面。
+- 不收：纯广告或联盟链接、要求输入账号密码或付款数据才能看介绍的页面、内容违法或侵权的项目。
+- 链接失效或项目明显停止维护时，可能会被移除；修好后可以再开 PR。
+- 送出 PR 即同意这个网站展示你填的名称、介绍、链接与作者名称；你的项目维持它自己的授权。
+
+不要求附上评估数字。如果你的项目有 eval 结果、trace 或成本记录，写在 README 里会让别人更容易从中学习（做法见 [S19 真实 agent 系统与毕业专题](/zh-cn/stages/s19-capstone/)）。

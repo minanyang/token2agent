@@ -1,9 +1,10 @@
 // The roadmap's entry group and six parts, covering stages S0–S19. Used by the home roadmap and the stage page header.
 import type { Lang } from '../i18n';
+import { toSimplified } from '../zh-cn.mjs';
 
 export type Part = { label: string; title: Record<Lang, string>; stages: number[]; optional?: boolean };
 
-export const parts: Part[] = [
+const zhTWParts: (Omit<Part, 'title'> & { title: Omit<Part['title'], 'zh-CN'> })[] = [
 	{ label: '', title: { 'zh-TW': '從這裡開始', en: 'Start here' }, stages: [0] },
 	{ label: 'Part I', title: { 'zh-TW': '模型原理', en: 'Models' }, stages: [1, 2, 3, 4, 5], optional: true },
 	{ label: 'Part II', title: { 'zh-TW': '應用基礎', en: 'Applications' }, stages: [6, 7, 8] },
@@ -12,5 +13,7 @@ export const parts: Part[] = [
 	{ label: 'Part V', title: { 'zh-TW': '產品上線', en: 'Production' }, stages: [16, 17, 18] },
 	{ label: 'Part VI', title: { 'zh-TW': '綜合實戰', en: 'Capstone' }, stages: [19] },
 ];
+
+export const parts: Part[] = zhTWParts.map((p) => ({ ...p, title: { ...p.title, 'zh-CN': toSimplified(p.title['zh-TW']) } }));
 
 export const stageCount = parts.reduce((n, p) => n + p.stages.length, 0);

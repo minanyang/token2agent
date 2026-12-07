@@ -6,7 +6,7 @@ import { getStageEntries, localizePath, t, toLang } from '../i18n';
 const site = 'https://token2agent.com';
 const route = Astro.locals.starlightRoute;
 const lang = toLang(route.lang);
-const socialImage = `${site}/${lang === 'en' ? 'og-en.png' : 'og.png'}`;
+const socialImage = `${site}/${{ en: 'og-en.png', 'zh-CN': 'og-zh-cn.png', 'zh-TW': 'og.png' }[lang]}`;
 const home = `${site}${localizePath(lang, '/')}`;
 const { title, description } = route.entry.data;
 const url = new URL(Astro.url.pathname, site).href;
@@ -22,10 +22,10 @@ const course = {
 	author: { '@type': 'Person', name: 'Min-An Yang', url: 'https://github.com/minanyang' },
 };
 
-const stageMatch = route.id.match(/^(?:en\/)?stages\/s(\d+)-/);
+const stageMatch = route.id.match(/^(?:en\/|zh-cn\/)?stages\/s(\d+)-/);
 const graph: Record<string, unknown>[] = [];
 
-if (route.id === '' || route.id === 'en') {
+if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 	const stages = await getStageEntries(lang);
 	graph.push(
 		{ '@type': 'WebSite', '@id': `${home}#website`, name: 'Token2Agent', url: home, inLanguage: lang },

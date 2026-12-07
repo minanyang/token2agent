@@ -67,7 +67,7 @@ async function prepareSocialCard(page, locale, theme) {
 		hero.querySelector('.actions')?.remove();
 		const topics = document.createElement('p'); topics.className = 'social-topics';
 		const chapterCount = hero.querySelectorAll('.progress .blk').length;
-		topics.textContent = chapterCount + ${JSON.stringify(`${locale === 'en' ? ' chapters · Free' : ' 章 · 免費'} · LLM API · RAG · MCP · Evals · Guardrails`)};
+		topics.textContent = chapterCount + ${JSON.stringify(`${{ en: ' chapters · Free', 'zh-cn': ' 章 · 免费' }[locale] ?? ' 章 · 免費'} · LLM API · RAG · MCP · Evals · Guardrails`)};
 		hero.querySelector('.copy').append(topics);
 		document.body.replaceChildren(hero);
 		const brand = document.createElement('div'); brand.className = 'social-brand';
@@ -180,12 +180,14 @@ async function roadmapGif(path, locale, theme) {
 }
 
 try {
-	for (const [locale, path] of [['zh', '/'], ['en', '/en/']]) {
-		for (const theme of ogOnly ? ['dark'] : ['light', 'dark']) {
+	// zh-cn gets only its OG card: the GIFs are for the READMEs, which have no Simplified Chinese edition.
+	for (const [locale, path] of [['zh', '/'], ['zh-cn', '/zh-cn/'], ['en', '/en/']]) {
+		const cardOnly = ogOnly || locale === 'zh-cn';
+		for (const theme of cardOnly ? ['dark'] : ['light', 'dark']) {
 			const page = await openPage(path);
 			try {
 				await prepareSocialCard(page, locale, theme);
-				if (!ogOnly) await heroGif(page, `hero-ids-fast${locale === 'en' ? '-en' : ''}-${theme}`);
+				if (!cardOnly) await heroGif(page, `hero-ids-fast${locale === 'en' ? '-en' : ''}-${theme}`);
 				if (theme === 'dark') {
 					await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 					await page.evaluate(`(() => {
@@ -193,13 +195,13 @@ try {
 						style.textContent = '*,*::before,*::after{animation:none!important}';
 						document.head.append(style);
 					})()`);
-					const output = new URL(`public/og${locale === 'en' ? '-en' : ''}.png`, root).pathname;
+					const output = new URL(`public/og${locale === 'zh' ? '' : `-${locale}`}.png`, root).pathname;
 					await writeFile(output, await page.screenshot());
 					console.log(`Generated ${output}`);
 				}
 			} finally { await page.close(); }
 		}
-		if (!ogOnly && !socialOnly) for (const theme of ['light', 'dark']) await roadmapGif(path, locale, theme);
+		if (!cardOnly && !socialOnly) for (const theme of ['light', 'dark']) await roadmapGif(path, locale, theme);
 	}
 	console.log(`Visual QA frames: ${temporary}`);
 } catch (error) {

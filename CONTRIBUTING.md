@@ -31,8 +31,9 @@ Make sure `pnpm build` and `pnpm check:sources` pass before opening a PR.
 
 ## Media previews
 
-`scripts/generate-media.mjs` generates both languages' hero GIFs, roadmap GIFs and OG cards from a
-local build. Hero GIFs and OG cards share one layout without navigation buttons; GIFs animate the
+`scripts/generate-media.mjs` generates the Traditional Chinese and English hero GIFs, roadmap GIFs and
+OG cards from a local build, plus the Simplified Chinese OG card (the READMEs have no Simplified Chinese
+edition, so it needs no GIFs). Hero GIFs and OG cards share one layout without navigation buttons; GIFs animate the
 demonstration and OG cards show its completed state. Regenerate these assets after changing the hero,
 stage titles or roadmap groups, and inspect both themes and languages before committing them.
 
@@ -57,6 +58,7 @@ src/content/docs/
   reference/         sources, glossary, concept index
   showcase.mdx       showcase page
   en/                English edition, same file names and slugs
+  zh-cn/             Simplified Chinese edition, generated from the root pages (do not edit)
 src/data/showcase/   showcase data, one YAML file per project
 src/components/      home roadmap, reading-mode toggle and other components
 templates/stage.md   chapter template with the full authoring rules
@@ -69,7 +71,9 @@ Traditional Chinese (Taiwan) is the source text and lives at the site root. The 
 - **Fixing the English edition only** (wording, typos, an English-only example): edit the page under `en/`.
 - **Changing what a chapter teaches** (a fact, number, step or acceptance criterion): change both languages, or describe the change in the PR and note that the Chinese page still needs it. Either is fine.
 
-Simplified Chinese and Japanese are planned under `/zh-cn/` and `/ja/`. If you'd like to help translate, open an issue first so work isn't duplicated.
+The Simplified Chinese edition under `src/content/docs/zh-cn/` (URL `/zh-cn/`) is generated from the Traditional Chinese pages with OpenCC by `pnpm zh-cn` and committed. Never edit it by hand: change the Traditional Chinese page and run `pnpm zh-cn`; `pnpm check:zh-cn` fails when it is out of date. A conversion that reads wrong to a mainland reader is fixed in the term list in `src/zh-cn.mjs`.
+
+Japanese is planned under `/ja/`. If you'd like to help translate, open an issue first so work isn't duplicated.
 
 ## Authoring rules
 

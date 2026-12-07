@@ -3,7 +3,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-const homes = new Set(['index', 'en']);
+const homes = new Set(['index', 'en', 'zh-cn']);
 
 export const getStaticPaths = (async () => {
 	const docs = await getCollection('docs');

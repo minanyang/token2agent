@@ -22,7 +22,7 @@ export const targets = [
 ].flatMap(([topic, path, zh, en]) => [
 	{ topic, language: 'zh-TW', page: `${origin}/${path}`, keywords: zh },
 	{ topic, language: 'en', page: `${origin}/en/${path}`, keywords: en },
-]);
+]).concat({ topic: 'roadmap', language: 'zh-CN', page: `${origin}/zh-cn/`, keywords: ['AI 学习路线', 'LLM 学习路线', 'AI Agent 学习路线'] });
 
 export function shiftDate(date, days) {
 	return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);

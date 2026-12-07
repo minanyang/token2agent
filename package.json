@@ -15,7 +15,9 @@
     "check:links": "node scripts/check-links.mjs",
     "analytics": "node scripts/analytics.mjs",
     "search-console": "node scripts/search-console.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "zh-cn": "node scripts/zh-cn.mjs",
+    "check:zh-cn": "node scripts/zh-cn.mjs --check"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.10",
@@ -25,6 +27,8 @@
     "sharp": "^0.35.3"
   },
   "devDependencies": {
+    "github-slugger": "2.0.0",
+    "opencc-js": "^1.4.2",
     "wrangler": "4.158.0"
   }
 }

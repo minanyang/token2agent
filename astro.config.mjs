@@ -2,12 +2,15 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { execSync } from 'node:child_process';
+import { toSimplified } from './src/zh-cn.mjs';
 
-// "Last updated" dates come from git history. A shallow clone would stamp every page with the newest commit's date,
-// so show no dates rather than wrong ones.
+// "Last updated" dates come from git history. Workers Builds checks out a shallow clone, which would stamp every page
+// with the newest commit's date, so fetch the full history first; if that fails, show no dates rather than wrong ones.
 const fullGitHistory = (() => {
+	const git = (args) => execSync(`git ${args}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 	try {
-		return execSync('git rev-parse --is-shallow-repository', { encoding: 'utf8' }).trim() === 'false';
+		if (git('rev-parse --is-shallow-repository') === 'true') git('fetch --unshallow --quiet');
+		return git('rev-parse --is-shallow-repository') === 'false';
 	} catch {
 		return false;
 	}
@@ -20,7 +23,11 @@ export default defineConfig({
 	site: 'https://token2agent.com',
 	integrations: [
 		starlight({
-			title: { 'zh-TW': 'Token2Agent：AI/LLM 學習路線', en: 'Token2Agent: The AI/LLM Roadmap' },
+			title: {
+				'zh-TW': 'Token2Agent：AI/LLM 學習路線',
+				'zh-CN': toSimplified('Token2Agent：AI/LLM 學習路線'),
+				en: 'Token2Agent: The AI/LLM Roadmap',
+			},
 			description: '學會做出能上線的 AI 應用與 agent：從 LLM API、RAG、MCP 工具到評估與安全，每個概念都用實際例子講清楚。免費，不需要背景知識。',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/minanyang/token2agent' }],
 			head: [
@@ -55,8 +62,11 @@ export default defineConfig({
 			locales: {
 				// zh-TW is the root locale (no URL prefix). Untranslated English pages fall back to zh-TW.
 				root: { label: '繁體中文', lang: 'zh-TW' },
+				// Generated from zh-TW by scripts/zh-cn.mjs.
+				'zh-cn': { label: '简体中文', lang: 'zh-CN' },
 				en: { label: 'English', lang: 'en' },
 			},
+			// Simplified sidebar labels are converted from the zh-TW ones (see the end of this array).
 			sidebar: [
 				{
 					label: '從這裡開始',
@@ -120,7 +130,7 @@ export default defineConfig({
 						{ slug: 'reference/concepts' },
 					],
 				},
-			],
+			].map((group) => ({ ...group, translations: { ...group.translations, 'zh-CN': toSimplified(group.label) } })),
 		}),
 	],
 });

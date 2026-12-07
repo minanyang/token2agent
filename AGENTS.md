@@ -6,14 +6,16 @@ English edition rules: templates/translation-en.md.
 ## Verify before claiming done
 
 ```sh
-pnpm build && pnpm check:sources && pnpm check:links   # same gate as CI
-node --test scripts/*.test.mjs                         # analytics / search-console tests
+pnpm build && pnpm check:sources && pnpm check:links && pnpm check:zh-cn   # same gate as CI
+node --test scripts/*.test.mjs                         # script tests (analytics, search console, zh-cn)
 ```
 
 ## Rules not obvious from the code
 
 - Traditional Chinese is the root locale and the source text. Any change under `src/content/docs/` must update the
   matching page under `src/content/docs/en/`, or say explicitly that the English page is pending.
+- `src/content/docs/zh-cn/` is generated: never edit it. After any change to a root-locale page, run `pnpm zh-cn` and
+  commit the output with the source change.
 - Don't run `pnpm deploy`. Cloudflare Workers Builds deploys on push to `main`.
 - Keep heading anchors stable: other pages and `src/components/` link to them.
 - `notes/` and `reports/` are local, git-ignored working material; never commit them.

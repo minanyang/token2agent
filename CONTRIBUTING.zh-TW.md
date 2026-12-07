@@ -75,7 +75,7 @@ templates/stage.md   每章頁面的範本與完整撰寫規則
 
 ## 翻譯
 
-繁體中文是根語系。英文版在 `src/content/docs/en/`（網址 `/en/`），翻譯規則見 [`templates/translation-en.md`](templates/translation-en.md)；修改中文講義時，請一併更新對應的英文頁，或在 PR 說明裡註明英文版待更新。簡體中文、日文預計以 `/zh-cn/`、`/ja/` 加入，想參與翻譯請先開 Issue 討論，避免重工。
+繁體中文是根語系。英文版在 `src/content/docs/en/`（網址 `/en/`），翻譯規則見 [`templates/translation-en.md`](templates/translation-en.md)；修改中文講義時，請一併更新對應的英文頁，或在 PR 說明裡註明英文版待更新。簡體中文版在 `src/content/docs/zh-cn/`（網址 `/zh-cn/`），由 `pnpm zh-cn` 用 OpenCC 從繁體中文頁產生並 commit，不要手動修改：改繁體中文頁後執行 `pnpm zh-cn`，`pnpm check:zh-cn` 會在沒同步時失敗；轉換後不像大陸用語的詞，加到 `src/zh-cn.mjs` 的詞表。日文預計以 `/ja/` 加入，想參與翻譯請先開 Issue 討論，避免重工。
 
 ## 授權
 

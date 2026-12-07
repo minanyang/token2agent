@@ -8,6 +8,7 @@ const strings = t(Astro.locals.starlightRoute.lang);
 
 <Default />
 <p class="license" set:html={strings.license} />
+{strings.conversionNote && <p class="license" set:html={strings.conversionNote} />}
 
 <style>
 	.license {

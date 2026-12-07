@@ -1,14 +1,17 @@
 // Locale helpers and UI strings for the custom components. Starlight's own UI strings are built in.
-// zh-TW is the root locale (no URL prefix); English lives under /en/.
+// zh-TW is the root locale (no URL prefix); Simplified Chinese (generated) lives under /zh-cn/, English under /en/.
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { toSimplified } from './zh-cn.mjs';
 
-export type Lang = 'zh-TW' | 'en';
+export type Lang = 'zh-TW' | 'zh-CN' | 'en';
 
 /** Maps Starlight's `starlightRoute.lang` to one of the site's languages. */
-export const toLang = (lang: string): Lang => (lang === 'en' ? 'en' : 'zh-TW');
+export const toLang = (lang: string): Lang => (lang === 'en' || lang === 'zh-CN' ? lang : 'zh-TW');
+
+const prefixes = { 'zh-TW': '', 'zh-CN': '/zh-cn', en: '/en' } satisfies Record<Lang, string>;
 
 /** Prefixes a root-relative path (`/guide/how-to-use/`) with the locale's URL base. */
-export const localizePath = (lang: Lang, path: string) => (lang === 'en' ? `/en${path}` : path);
+export const localizePath = (lang: Lang, path: string) => `${prefixes[lang]}${path}`;
 
 /**
  * Stage entries (S0–S19) in the reader's language, sorted by number. Untranslated English pages fall back
@@ -22,7 +25,7 @@ export async function getStageEntries(lang: Lang) {
 		.sort((a, b) => a.id.localeCompare(b.id))
 		.map((root) => {
 			const n = Number(root.id.match(/^stages\/s(\d+)-/)?.[1]);
-			const entry: CollectionEntry<'docs'> = (lang === 'en' && byId.get(`en/${root.id}`)) || root;
+			const entry: CollectionEntry<'docs'> = (lang !== 'zh-TW' && byId.get(`${prefixes[lang].slice(1)}/${root.id}`)) || root;
 			return { n, entry, href: localizePath(lang, `/${root.id}/`) };
 		});
 }
@@ -72,6 +75,7 @@ const zhTW = {
 	appRouteSub: 'S0 AI 系統概觀 → 模型速成 → 直接跳到 S6 LLM API 與應用基本功；Part I 想深入再回來讀',
 	showcaseEmpty: '還沒有專案。歡迎成為第一個分享的人，做法見下方。',
 	showcaseUses: '用到：',
+	conversionNote: '',
 };
 
 // Typed as zhTW so both languages always define the same keys.
@@ -120,9 +124,27 @@ const en: typeof zhTW = {
 	appRouteSub: 'S0 AI Systems Overview → Model Crash Course → straight to S6 LLM APIs and Application Basics; come back to Part I when you want depth',
 	showcaseEmpty: 'No projects yet. Be the first to share one; see how below.',
 	showcaseUses: 'Uses:',
+	conversionNote: '',
 };
 
-const ui = { 'zh-TW': zhTW, en } satisfies Record<Lang, typeof zhTW>;
+// Simplified strings are converted from zh-TW; links move under /zh-cn/.
+const simplify = (value: unknown): unknown =>
+	typeof value === 'string'
+		? toSimplified(value)
+		: typeof value === 'function'
+			? (...args: unknown[]) => toSimplified(value(...args))
+			: Array.isArray(value)
+				? value.map(simplify)
+				: value;
+const zhCN = {
+	...(Object.fromEntries(Object.entries(zhTW).map(([key, value]) => [key, simplify(value)])) as typeof zhTW),
+	license: toSimplified(zhTW.license).replace('deed.zh-hant', 'deed.zh-hans'),
+	codesHref: `/zh-cn${toSimplified(zhTW.codesHref)}`,
+	conversionNote:
+		'简体版由繁体中文原文以 <a href="https://github.com/BYVoid/OpenCC">OpenCC</a> 自动转换，用词不妥的地方欢迎<a href="https://github.com/minanyang/token2agent/issues">开 issue</a>。',
+};
+
+const ui = { 'zh-TW': zhTW, 'zh-CN': zhCN, en } satisfies Record<Lang, typeof zhTW>;
 
 /** UI strings for the current page. */
 export const t = (lang: string) => ui[toLang(lang)];

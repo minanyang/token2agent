@@ -1,6 +1,7 @@
 // Adjusts Starlight's hreflang alternates for search engines:
 // - x-default points to the English page, so searchers in languages other than Chinese and English get English.
-// - hreflang="zh" points to the zh-TW page, so Simplified Chinese searchers get Traditional Chinese, not English.
+// - hreflang="zh" points to the zh-TW page, so Chinese searchers matched by neither zh-TW nor zh-CN (zh-HK, for
+//   example) get Traditional Chinese, not English. zh-CN has its own alternate from the /zh-cn/ locale.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 
 export const onRequest = defineRouteMiddleware((context) => {

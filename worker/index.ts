@@ -1,5 +1,6 @@
-// Sends readers whose browser prefers a language other than Chinese to the English pages, once per visit, and serves
-// the Markdown edition of a page to clients that ask for it. Everything else is the static Astro build, served
+// Sends readers whose browser prefers Simplified Chinese to the /zh-cn/ pages and readers who prefer a language other
+// than Chinese to the English pages, once per visit, and serves the Markdown edition of a page to clients that ask
+// for it. Everything else is the static Astro build, served
 // unchanged from the ASSETS binding.
 //
 // - A request that prefers `text/markdown` over `text/html` (AI agents; browsers never send it) gets the page's `.md`
@@ -8,9 +9,9 @@
 // - Known crawlers are never redirected: search engines and AI tools rely on hreflang, so every URL must serve
 //   its own page to them.
 // - An explicit choice in the language picker (cookie `t2a-lang`, set in src/components/LanguageSelect.astro) wins.
-// - Without the cookie, the top `Accept-Language` entry decides; `zh*`, `*` or no header (most crawlers) stay on zh-TW,
-//   so search engines keep indexing the root locale.
-// - Only root-locale pages are redirected; /en/ pages and files (anything with an extension) never are.
+// - Without the cookie, the top `Accept-Language` entry decides: `zh-CN`, `zh-SG` and `zh-Hans*` go to /zh-cn/; other
+//   `zh*`, `*` or no header (most crawlers) stay on zh-TW, so search engines keep indexing the root locale.
+// - Only root-locale pages are redirected; /en/ and /zh-cn/ pages and files (anything with an extension) never are.
 
 type Env = {
 	ASSETS: { fetch(request: Request | URL): Promise<Response> };
@@ -42,12 +43,15 @@ function topLanguage(header: string | null): string | undefined {
 	return weighted(header).sort((a, b) => b.q - a.q)[0]?.value;
 }
 
-function wantsEnglish(request: Request): boolean {
-	if (CRAWLER.test(request.headers.get('User-Agent') ?? '')) return false;
+// The URL prefix of the edition a reader of a root-locale page should be sent to, or undefined to stay on zh-TW.
+function preferredEdition(request: Request): '/en' | '/zh-cn' | undefined {
+	if (CRAWLER.test(request.headers.get('User-Agent') ?? '')) return undefined;
 	const cookie = request.headers.get('Cookie')?.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`))?.[1];
-	if (cookie) return cookie === 'en';
+	if (cookie) return cookie === 'en' ? '/en' : cookie === 'zh-CN' ? '/zh-cn' : undefined;
 	const top = topLanguage(request.headers.get('Accept-Language'));
-	return top !== undefined && top !== '*' && !top.startsWith('zh');
+	if (top === undefined || top === '*') return undefined;
+	if (/^zh-(cn|sg|hans)\b/.test(top)) return '/zh-cn';
+	return top.startsWith('zh') ? undefined : '/en';
 }
 
 function wantsMarkdown(request: Request): boolean {
@@ -60,7 +64,7 @@ function wantsMarkdown(request: Request): boolean {
 function markdownPath(pathname: string): string {
 	const page = pathname.replace(/\/$/, '');
 	if (page === '') return '/llms.txt';
-	if (page === '/en') return '/en/llms.txt';
+	if (page === '/en' || page === '/zh-cn') return `${page}/llms.txt`;
 	return `${page}.md`;
 }
 
@@ -102,12 +106,12 @@ export default {
 	},
 };
 
-// What the request was served: the Markdown edition, the English redirect, a page, or a file.
+// What the request was served: the Markdown edition, a language redirect, a page, or a file.
 async function handle(request: Request, env: Env): Promise<{ response: Response; served: string }> {
 	const url = new URL(request.url);
 	const { pathname } = url;
 	const isPage = !/\.[a-z0-9]+$/i.test(pathname);
-	const isRootPage = isPage && pathname !== '/en' && !pathname.startsWith('/en/');
+	const isRootPage = isPage && !/^\/(en|zh-cn)(\/|$)/.test(pathname);
 	const isRead = request.method === 'GET' || request.method === 'HEAD';
 
 	if (isPage && isRead && wantsMarkdown(request)) {
@@ -124,10 +128,11 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 		}
 	}
 
-	if (isRootPage && isRead && wantsEnglish(request)) {
+	const edition = isRootPage && isRead ? preferredEdition(request) : undefined;
+	if (edition) {
 		const response = new Response(null, {
 			status: 302,
-			headers: { Location: `/en${pathname}${url.search}`, Vary: 'Accept, Accept-Language, Cookie' },
+			headers: { Location: `${edition}${pathname}${url.search}`, Vary: 'Accept, Accept-Language, Cookie' },
 		});
 		return { response, served: 'redirect' };
 	}

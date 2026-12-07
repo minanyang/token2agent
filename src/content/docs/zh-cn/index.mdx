@@ -1,0 +1,97 @@
+---
+# Generated from src/content/docs/index.mdx by scripts/zh-cn.mjs. Do not edit.
+title: Token2Agent
+head:
+  - tag: title
+    content: AI／LLM 学习路线：从入门到 RAG、Evals 与 Agent｜Token2Agent
+description: 免费简体中文 AI／LLM 学习路线，20 章涵盖大型语言模型入门、API 接入、RAG 教学、LLM 评估、MCP 与 AI Agent。每章都有讲义、示例与自我检查；实践路线需要基本程序能力。
+template: splash
+hero:
+  title: Token2Agent
+  tagline: 从 token 到 agent 的 AI/LLM 学习路线<br>不需要背景知识就能开始<br>想深入时每一章都有更进一步的内容
+  actions:
+    - text: 开始学习
+      link: /zh-cn/stages/s00-big-picture/
+      icon: right-arrow
+    - text: 选一条路线
+      link: '#选一条路线'
+      variant: secondary
+    - text: 怎么使用这份路线
+      link: /zh-cn/guide/how-to-use/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import RoadmapMap from '../../../components/RoadmapMap.astro';
+
+## 按主题开始学习
+
+Token2Agent 是一份免费的 AI／LLM 工程教材，共 20 章，从大型语言模型的基本概念，到 RAG、评估、工具与 agent 部署。第一次接触 AI，可以从 S0 开始；带着问题来，可以先读对应章节，遇到不熟的概念再沿章内链接补上。
+
+| 想学什么 | 从哪一章开始 | 这一章会回答什么 |
+|---|---|---|
+| LLM 入门 | [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/) | 大型语言模型是什么？模型、workflow 和 agent 怎么组成应用？ |
+| LLM API 教学 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) | 怎么处理流式、重试、成本与 trace？ |
+| LLM 评估与 Evals | [S8 Evals 方法论](/zh-cn/stages/s08-evals/) | 怎么创建测试集、做错误分析，并校准 LLM judge？ |
+| RAG 教学 | [S9 检索与 RAG](/zh-cn/stages/s09-rag/) | 怎么切块、检索与 rerank，并分开评估检索和回答质量？ |
+| MCP 教学 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) | 工具调用怎么运作？怎么写 MCP server 并限制工具权限？ |
+| Context engineering | [S11 Context engineering](/zh-cn/stages/s11-context-engineering/) | 每次调用要放哪些内容？怎么分配 token 预算与使用缓存？ |
+| AI Agent 教学 | [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) | 怎么手写 agent loop，加上停止条件、权限与错误处理？ |
+| Agent 评估 | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) | 怎么评估整条执行轨迹，确认 agent 的改动真的有用？ |
+
+## 路线总览
+
+<RoadmapMap />
+
+## 选一条路线
+
+<CardGrid>
+	<LinkCard
+		title="应用路线（推荐给多数人）"
+		description="想做出 AI 应用或 agent：S0 AI 系统概观 → 模型速成 → Part II 到 Part VI（S6–S19）。不需要机器学习背景。"
+		href="/zh-cn/guide/app-first/"
+	/>
+	<LinkCard
+		title="理解路线（不写程序）"
+		description="只想看懂 AI 系统怎么运作：读讲义、做每章的「先试一下」与自我检查。"
+		href="/zh-cn/guide/how-to-use/#先选路线"
+	/>
+	<LinkCard
+		title="完整路线（含模型原理）"
+		description="也想懂模型内部怎么运作：从 S0 AI 系统概观依次走到 S19 真实 agent 系统与毕业专题。Part I 模型原理（S1–S5）比较底层、用到较多数学。"
+		href="/zh-cn/stages/s00-big-picture/"
+	/>
+</CardGrid>
+
+不写程序，可以走理解路线，读讲义、做每章的「先试一下」与自我检查，了解 AI 系统怎么运作。想动手做实践题，则需要基本程序、HTTP 与 JSON 能力。
+
+每章可在页面顶部切换两种读法。**浅显**显示适合第一次阅读的主线；**深入**另外展开实践细节、推导、选修主题与进阶题。
+
+## 走完系统项目，你会有什么
+
+系统项目由各章进阶题串成，每章在同一个 agent 加入能力。完成后，会有一个已部署、自己每天使用，具备 RAG、工具、记忆、评估与安全防护的系统，也会留下供别人审查的工程证据。A 后面的数字对应章号，读法见[代号怎么读](/zh-cn/guide/how-to-use/#代号怎么读)：
+
+| 阶段 | 你的系统长出什么 |
+|---|---|
+| Part II 应用基础（A6–A8） | 流式聊天界面（Gradio、Chainlit 或 CLI 也可以）与 trace、稳定的 structured output 与 workflow、从真实 trace 长出的 golden set 与 judge |
+| Part III 知识与工具（A9–A11） | 附引用的 RAG、带风险分级的工具与 MCP server、有预算与缓存的 context builder |
+| Part IV Agent 系统（A12–A15） | 手写 harness、分层记忆、trajectory evals 与 prompt 优化，multi-agent 只在评估胜出时保留 |
+| Part V 产品上线（A16–A18） | 安全审核与修补、完整前端、多用户部署与 eval 把关的发布流程 |
+| Part VI 综合实战（A19） | 毕业专题：延伸成常驻 agent |
+
+完整对照见[系统项目 A6–A19](/zh-cn/projects/system-thread/#每一章长出什么)。
+
+## 两个实践项目
+
+<CardGrid>
+	<LinkCard
+		title="模型项目 M1–M5"
+		description="从 autograd 到自己的 tiny GPT，再到在小模型上跑 SFT、DPO、GRPO，最后写一个迷你推论服务器。"
+		href="/zh-cn/projects/model-thread/"
+	/>
+	<LinkCard
+		title="系统项目 A6–A19"
+		description="选一个你在意的应用，从流式聊天一路长成有 RAG、工具、harness、记忆、评估、安全防护并部署上线的 agent。"
+		href="/zh-cn/projects/system-thread/"
+	/>
+</CardGrid>
