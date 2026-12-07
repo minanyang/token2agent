@@ -14,9 +14,9 @@
 
 </div>
 
-Token2Agent 是一份免費的 AI/LLM 工程學習路線，以繁體中文撰寫。從文字怎麼變成 token 講起，一路到能評估、能防護、能上線的 agent 系統。每一章都有完整的講義，只讀這個網站就能學會，想深入時再看延伸閱讀。
+Token2Agent 是一份免費的 AI/LLM 工程學習路線，以繁體中文撰寫，另有由繁體中文自動轉換的簡體中文版。從文字怎麼變成 token 講起，一路到能評估、能防護、能上線的 agent 系統。每一章都有完整的講義，只讀這個網站就能學會，想深入時再看延伸閱讀。
 
-線上閱讀：[**token2agent.com**](https://token2agent.com)
+線上閱讀：[**token2agent.com**](https://token2agent.com) · 简体中文版：[token2agent.com/zh-cn](https://token2agent.com/zh-cn/)
 
 <a href="https://token2agent.com">
 <picture>

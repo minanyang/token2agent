@@ -14,9 +14,9 @@ The AI/LLM roadmap, from tokens to agents.
 
 </div>
 
-Token2Agent is a free learning roadmap for AI/LLM engineering, in English and Traditional Chinese. It starts from how text becomes tokens and ends with agent systems you can evaluate, secure and ship. Each chapter has a complete lecture, so you can learn from the site alone and explore the recommended reading when you want more.
+Token2Agent is a free learning roadmap for AI/LLM engineering, in English and Traditional Chinese, with a Simplified Chinese edition converted from the Traditional Chinese text. It starts from how text becomes tokens and ends with agent systems you can evaluate, secure and ship. Each chapter has a complete lecture, so you can learn from the site alone and explore the recommended reading when you want more.
 
-Read it at **[token2agent.com/en](https://token2agent.com/en/)**.
+Read it at **[token2agent.com/en](https://token2agent.com/en/)** · 简体中文版：[token2agent.com/zh-cn](https://token2agent.com/zh-cn/)
 
 <a href="https://token2agent.com/en/">
 <picture>
