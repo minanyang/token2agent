@@ -27,6 +27,13 @@ sidebar:
 
 這一章處理單次呼叫的 context 組裝。Agent 跑很多輪、context 越積越長時，要用到 compaction、reset 或 sub-agent 隔離，這些做法放在 S12 Agent loop 與 harness。
 
+:::note[按問題找內容]
+- Context 的 token 預算怎麼分配？看[各區塊的預算分配](#-context-怎麼分配預算)。
+- 為什麼資料塞越多，回答反而越差？看 [Lost in the Middle 與 context rot](#-為什麼放越多反而越差)。
+- 超過預算時先砍什麼？看[裁切的優先順序](#-超出預算時怎麼砍)。
+- Prompt 要怎麼排才能用到 prompt caching、省下成本？看[為快取安排順序](#-怎麼排序才能吃到快取)。
+:::
+
 ## 學完能
 
 - 能列出一次呼叫的 context 有哪幾部分、依什麼順序排，並說出超出預算時先砍哪一塊、為什麼。（講義與自我檢查）

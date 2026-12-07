@@ -27,6 +27,13 @@ This chapter gives the notes assistant tools to search and create notes, clip we
 
 An injected instruction can cause harm through these tools. The 🔒 checkpoint therefore requires a risk level for every tool and an allowlist for every outbound connection.
 
+:::note[Find the answer you need]
+- How does tool calling (function calling) work? See [one tool call, round trip](#-how-does-a-tool-call-round-trip-work).
+- How should you write tool descriptions and parameters so the model uses them correctly? See [what makes a tool easy to use](#-what-makes-a-tool-easy-for-a-model-to-use).
+- What is MCP, and should you use stdio or Streamable HTTP? See [how MCP connects tools to applications](#-how-does-mcp-connect-tools-to-applications).
+- Which tools should ask the user first, and where should code run? See [human approval](#-which-tools-need-to-ask-first) and [sandboxed execution](#-where-is-it-safe-to-run-code).
+:::
+
 ## After this chapter you can
 
 - Draw one tool-call round trip (who sends what to whom at each step, and which step actually runs the tool), and explain which part MCP's host, client and server are each responsible for. (lecture and self-check)

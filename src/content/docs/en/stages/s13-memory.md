@@ -27,6 +27,13 @@ The agent from S12 The Agent Loop and Harness starts each new session without me
 
 Memory reads and writes are agent tools, so this chapter follows S12 The Agent Loop and Harness. [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) then provides the eval methods needed to assess the memory system.
 
+:::note[Find the answer you need]
+- What kinds of memory does an AI agent have? See [episodic, semantic and procedural memory](#-what-kinds-of-memory-are-there).
+- Should a memory be a full transcript, a curated note, or injected every time? See [the four memory layers](#-which-layer-should-a-memory-live-in).
+- How does memory update when a user changes their mind or asks for deletion? See [updates and deletion](#-what-if-a-fact-changes-or-must-be-deleted).
+- How do you check that the agent remembers correctly? See [evaluating memory](#-how-do-you-know-it-remembers-correctly).
+:::
+
 ## After this chapter you can
 
 - Sort information from a conversation into the four types working / episodic / semantic / procedural (or decide not to remember it), and say which layer each goes in and why the injected layer must be small. (lecture and self-check; classifying is practiced in the core exercise, layering in the advanced one)

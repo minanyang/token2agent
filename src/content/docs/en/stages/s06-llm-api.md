@@ -28,6 +28,13 @@ prev:
 
 This chapter covers reliable model calls: request structure and cost, streaming and cancellation, errors and retries, SDK differences, local models, reasoning models, and logging and testing variable outputs. Later chapters depend on these features. S8 Evals Methodology uses traces for error analysis, S12 The Agent Loop and Harness needs reliable retries and cancellation, and S18 Deployment and Architecture uses per-call token counts to track costs.
 
+:::note[Find the answer you need]
+- Should you retry on a 429 or a 5xx? See [backoff, jitter and which errors to retry](#-should-you-retry-on-an-error).
+- How do you stream an answer and cancel it midway? See [streaming (SSE) and cancellation](#-how-do-you-stream-the-answer).
+- Can cloud and local models (Ollama) share the same code? See [switching providers without a rewrite](#-how-do-you-switch-providers-without-a-rewrite) and [when to use a local model](#-when-should-you-use-a-local-model).
+- How do you test output that changes on every run? See [what to log for every call](#-what-should-you-log-for-every-call) and [testing variable output](#-how-do-you-test-output-that-changes).
+:::
+
 ## After this chapter you can
 
 - Explain why multi-turn conversations get more expensive as they go, which errors should be retried, and how an idempotency key prevents a side effect from running twice. (lecture and self-check)

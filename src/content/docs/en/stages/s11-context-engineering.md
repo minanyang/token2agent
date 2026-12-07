@@ -27,6 +27,13 @@ A model call may include system instructions, tool definitions, retrieved passag
 
 This chapter covers context assembly for one call. S12 The Agent Loop and Harness handles growth across agent turns with compaction, resets and sub-agent isolation.
 
+:::note[Find the answer you need]
+- How do you split the context window's token budget? See [budgeting each part of the context](#-how-do-you-budget-the-context).
+- Why does adding more context make answers worse? See [Lost in the Middle and context rot](#-why-does-more-context-make-things-worse).
+- What do you cut first when you go over budget? See [the order of cuts](#-what-do-you-cut-when-over-budget).
+- How should you order a prompt to get prompt caching hits and lower cost? See [ordering for the cache](#-how-do-you-order-the-context-to-hit-the-cache).
+:::
+
 ## After this chapter you can
 
 - List the parts of one call's context and the order they go in, and say which part to cut first when over budget, and why. (lecture and self-check)

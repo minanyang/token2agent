@@ -27,6 +27,13 @@ S12 Agent loop 與 harness 的 agent 每次開新 session 都從零開始。使�
 
 記憶讀寫也是 agent 的工具，因此放在 S12 Agent loop 與 harness 之後。[S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/) 則會接著介紹評估記憶系統所需的 agent eval。
 
+:::note[按問題找內容]
+- AI agent 的記憶有哪幾種？看 [episodic、semantic 與 procedural 記憶](#-要記的東西分成哪幾類)。
+- 記憶該存完整紀錄、整理過的筆記，還是每次都注入？看[四層記憶結構](#-記憶要放在哪一層)。
+- 使用者改了說法或要求刪除，記憶怎麼更新？看[更新與刪除](#-說法變了或要刪除怎麼辦)。
+- 怎麼確認 agent 記得對？看[記憶的評估方式](#-怎麼知道它記得對)。
+:::
+
 ## 學完能
 
 - 能把一段對話裡的資訊分到 working / episodic / semantic / procedural 四類（或判斷不記），並說出各放哪一層、為什麼注入層要很小。（講義與自我檢查；實作分類在必做，分層在進階）
