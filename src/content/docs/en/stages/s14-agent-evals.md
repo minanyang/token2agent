@@ -428,7 +428,7 @@ The lecture already covers what this chapter needs. The material below is for re
 - [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (2026-01-09) — Definitions of task / trial / grader / transcript / outcome, pass@k vs pass^k, isolation and balance, "read the transcripts," with more real cases.
 - [Anthropic: Infrastructure noise in agentic coding evals](https://www.anthropic.com/research/infrastructure-noise) (2026-02-05) — The full experiment on how resource settings change scores, and how to report them.
 - [Anthropic: Eval awareness in Claude Opus 4.6's BrowseComp performance](https://www.anthropic.com/research/eval-awareness-browsecomp) (2026-03-06) — The actual record of a model recognizing a benchmark and going to find the answers.
-- [OpenAI: Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) (2026-02-23) — Why the benchmark was retired. Content confirmed only through search results and secondhand accounts; the page blocks automated fetching.
+- [OpenAI: Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) (2026-02-23) — Why the benchmark was retired.
 - [Hamel Husain: AI Evals: Everything You Need to Know](https://hamel.dev/blog/posts/evals-faq/) (2026-09) — Read the two questions on agentic workflows and multi-step workflows, and the table of sampling methods.
 - [Kaggle: Agent Quality](https://www.kaggle.com/whitepaper-agent-quality) (2025-11) — The full version of the four pillars, outside-in, trajectory evaluation, agent-as-a-judge and observability. Leans toward the Google ecosystem.
 - [Kaggle: Agents Companion](https://www.kaggle.com/whitepaper-agent-companion) — Agent evaluation and agent ops.
@@ -447,7 +447,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Courses and overviews
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L9 (optimization), L10 (Terminal-Bench), L11–L12 (agent data), L13 (evaluation and benchmark design), L15 (judges and evaluation infrastructure), L16 (SWE-bench); read L15 and L16 once their slides are public.
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L9 (optimization), L10 (Terminal-Bench), L11–L12 (agent data), L13 (evaluation and benchmark design), L15 (judges and evaluation infrastructure), and the Nov 16 SWE-bench guest lecture (video only, no slides). L numbers follow the course's slide files; the course page itself lists only week numbers.
 - [CMU 11-768 AI Agents](https://www.cmu-agents.com/) — Fall 2026 assignment 2 evaluates a data-visualization agent and can be compared with this chapter's graders and trajectory analysis. Assignment 3 trains agents with REINFORCE / GRPO; it is extra model-training practice requiring Python, RL foundations and a GPU training backend, not a prerequisite for this chapter or A14.
 - [Stanford CS329A Self-Improving AI Agents](https://cs329a.stanford.edu/) — Verifiers, test-time compute, self-improvement.
 - [Berkeley Advanced LLM Agents Sp25](https://rdi.berkeley.edu/adv-llm-agents/sp25) — A lecture series with public recordings; only the topics and reading list have been checked.

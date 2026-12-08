@@ -48,7 +48,7 @@ Part I 模型原理（S1–S5）介紹神經網路、Transformer、預訓練、�
 | [S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/) | reward hacking、蒸餾 router（A14 agent evals 與最佳化） | [S4 Post-training 與 reasoning](/stages/s04-post-training/) |
 | [S18 部署與架構](/stages/s18-deployment/) | 自架與 API 的成本比較（A18 多使用者部署用 M5 迷你推論伺服器的實測數字） | [S5 推論與 serving](/stages/s05-inference/)、[模型專案](/projects/model-thread/) |
 
-想補應用相關的原理，可以先挑小節，不必一次讀完整個模型章節：走完 S8 Evals 方法論後，讀 [S2 Transformer 與 decoding](/stages/s02-transformer/) 的斷詞與 decoding 兩節，或 S5 推論與 serving 開頭的例子與 prefill／decode 一節。走完 [S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/)後，可以對照 S4 Post-training 與 reasoning 的[獎勵漏洞](/stages/s04-post-training/#-為什麼會鑽獎勵漏洞)與[蒸餾](/stages/s04-post-training/#-小模型怎麼向大模型學)兩節；想讀懂完整的訓練機制與推導，再依 S1–S4 的前置順序讀。數學工具（softmax、標準誤、bootstrap 等）見[數學補給](/guide/math-refresher/)。
+想補應用相關的原理，可以先挑小節，不必一次讀完整個模型章節：走完 S8 Evals 方法論後，讀 [S2 Transformer 與 decoding](/stages/s02-transformer/) 的斷詞與 decoding 兩節，或 S5 推論與 serving 開頭的例子與 prefill / decode 一節。走完 [S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/)後，可以對照 S4 Post-training 與 reasoning 的[獎勵漏洞](/stages/s04-post-training/#-為什麼會鑽獎勵漏洞)與[蒸餾](/stages/s04-post-training/#-小模型怎麼向大模型學)兩節；想讀懂完整的訓練機制與推導，再依 S1–S4 的前置順序讀。數學工具（softmax、標準誤、bootstrap 等）見[數學補給](/guide/math-refresher/)。
 
 ## 模型速成
 

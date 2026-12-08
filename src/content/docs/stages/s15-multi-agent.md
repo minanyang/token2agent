@@ -390,7 +390,7 @@ Anthropic 的研究系統報告：agent 平均用掉約一般聊天 4 倍的 tok
 
 ### 課程與概覽
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L8 投影片（orchestration 模式、handoffs、A2A、為什麼會失敗）；L18（投影片公開後再讀）：看多 agent 在真實產品中怎麼取捨；deep research 與 coding agent 的拆解見 [S19 真實 agent 系統與畢業專題](/stages/s19-capstone/)。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L8 投影片（orchestration 模式、handoffs、A2A、為什麼會失敗）；L18 Coding & Software Agents（11/30，投影片與影片已公開）：SWE-agent、Claude Code、OpenHands 等真實 coding agent 的架構與 scaffold 取捨（L 編號依課程投影片檔名）；deep research 與 coding agent 的拆解見 [S19 真實 agent 系統與畢業專題](/stages/s19-capstone/)。
 - [Leiden Agentic LLMs](https://agenticllms.liacs.nl/syllabus) — multi-agent 社會行為、Theory of Mind（選修）。
 - A2A 等 agent 之間的協定：S10 工具與 MCP 選修、S18 部署與架構再談。
 

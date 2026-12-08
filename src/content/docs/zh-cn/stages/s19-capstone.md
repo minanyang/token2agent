@@ -3,7 +3,7 @@
 title: S19 真实 agent 系统与毕业专题
 head:
   - tag: title
-    content: 拆解 coding agent 与 deep research（S19）｜Token2Agent
+    content: 拆解 coding agent、deep research 与常驻 agent，做毕业专题（S19）｜Token2Agent
 description: 拆解 coding agent、deep research、常驻个人 agent 三类真实系统的设计，再把自己的项目做成可上线、可评估、可辩护的常驻 agent，完成毕业专题。
 sidebar:
   order: 19
@@ -11,7 +11,7 @@ sidebar:
 ---
 
 :::note[这一章]
-**前置**：读讲义需理解 agent loop（← [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/)）；必做题另需 [S8 Evals 方法论](/zh-cn/stages/s08-evals/) 的重复试跑与 pass^k 概念、基本 Git 操作与自动化测试能力；选 mini-SWE-agent 时需能阅读 Python，但不需要系统项目的成果；毕业专题需要做完[系统项目](/zh-cn/projects/system-thread/) A6–A18
+**前置**：读讲义需理解 agent loop（← [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/)）。必做题另需 [S8 Evals 方法论](/zh-cn/stages/s08-evals/) 的重复试跑与 pass^k 概念，以及基本 Git 操作与自动化测试能力；选 mini-SWE-agent 时还需能阅读 Python。必做题不需要系统项目的成果；毕业专题需要做完[系统项目](/zh-cn/projects/system-thread/) A6–A18
 
 **衔接**：路线的终点；之后回到 [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)，挑一层往深处走
 :::
@@ -144,13 +144,13 @@ Deep research 系统回答需要大量搜索与整合的问题：一个 lead age
 
 常驻 agent 不等用户打开网页才工作，而是一直在背景执行，通过用户已经在用的管道交互。它没有新的魔法，只是在 loop 前面加上新的「触发来源」，结果把前面几章的难题都放大了。
 
-以开源的 OpenClaw 为例，这类系统通常有几个组件：
+以开源的 OpenClaw 为例，这类系统通常有几个组件（下面用本章的通用名称，各产品的叫法不同）：
 
 - **Gateway**：一个长时间执行的进程（process），负责连接各种消息管道与 agent，并管理 session 与路由。
 - **Channels**：用户接触 agent 的地方，例如聊天 app、email、webhook、桌面通知。每一个管道都是一个新的输入来源，也可能是新的不可信输入（← [S16 安全与治理](/zh-cn/stages/s16-security/)）。
 - **Cron**：在精确时间触发的调度工作，例如每天早上八点的摘要。
-- **Heartbeat**：定期唤醒 agent，让它自己检查有没有需要处理的事；没事就安静结束。
-- **Goal loop**：给 agent 一个目标，让它跨多轮持续工作，直到评估器判定达成、预算用完，或需要人介入为止（← [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) 的停止条件）。
+- **Heartbeat**：定期唤醒 agent，让它自己检查有没有需要处理的事；没事就安静结束。OpenClaw 现在把这类定期检查做成一般的调度工作（见下方「深入一点」）。
+- **Goal loop**：给 agent 一个目标，让它跨多轮持续工作，直到评估器判定达成、预算用完，或需要人介入为止（← [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) 的停止条件）。Goal loop 是本章的说法；OpenClaw 对应的功能叫 goal（绑在 session 上的目标，用 `/goal` 管理）。
 
 对照六块地图：cron 与 heartbeat 是 loop 的新触发来源，channels 改变了安全这一块，goal loop 是加上停止条件与预算的 loop。以笔记助理为例：每天早上整理前一天的新笔记并寄出摘要（cron）；每 30 分钟检查有没有笔记提到即将到期的事项，有才提醒（heartbeat）；用户在聊天 app 说「把这个月的读书笔记整理成大纲」，agent 跨多轮工作直到完成（goal loop）。
 
@@ -167,7 +167,7 @@ Deep research 系统回答需要大量搜索与整合的问题：一个 lead age
 <details class="deep">
 <summary>深入一点：heartbeat 与 cron 的分工还在变</summary>
 
-- 各家产品对 heartbeat 与 cron 的分工不同，也还在调整。OpenClaw 的文档显示它正把 heartbeat 迁移到一般的调度工作。设计自己的系统时，重点不是名称，而是分清楚「固定时间做固定的事」与「定期看看有没有事」两种触发，各自设预算。
+- 各家产品对 heartbeat 与 cron 的分工不同，也还在调整。OpenClaw 已经把 heartbeat 并进一般的调度工作（automations）：旧版的 heartbeat 设置用 `openclaw doctor --fix` 转成可编辑的调度工作（2026-12-08 查阅 OpenClaw 文档）。设计自己的系统时，重点不是名称，而是分清楚「固定时间做固定的事」与「定期看看有没有事」两种触发，各自设预算。
 - Goal loop 至少要有三种停止条件：评估器判定达成、预算（步数、token、金额）用完、连续失败达阈值时升级给人（← S12 Agent loop 与 harness）。只有第一种，坏掉时就会一路烧钱。
 - 背景执行时没有人在画面前核准动作，所以高风险动作要改成「先排进待核准清单，下次用户上线时确认」，而不是自动放行（← S12 Agent loop 与 harness 的权限模式、S16 安全与治理）。
 
@@ -416,7 +416,7 @@ Science agents、theorem proving、embodied agents 把 agent 用在科学发现�
 ### 课程
 
 - [Stanford CS146S The Modern Software Developer](https://themodernsoftware.dev/) — 和 coding agent 协作的完整课程。
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) Coding & Software Agents 与 Proactive Agents 讲次（幻灯片公开后再读）。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) L18 Coding & Software Agents（11/30）与 L19 Proactive Agents（12/2），幻灯片与视频都已公开；编号依课程幻灯片文件名。
 
 ### 中文资源
 

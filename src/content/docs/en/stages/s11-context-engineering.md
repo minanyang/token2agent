@@ -2,7 +2,7 @@
 title: S11 Context Engineering
 head:
   - tag: title
-    content: "Context Engineering Tutorial: Budgets and Caching (S11) | Token2Agent"
+    content: "Context Engineering: What to Include, Token Budgets and Prompt Caching (S11) | Token2Agent"
 description: A context engineering tutorial — decide what goes into the context for a call, how to order, truncate and summarize it, set token budgets, recognize the ways context fails, and use prompt caching to cut cost and latency.
 sidebar:
   order: 11
@@ -88,7 +88,7 @@ Two parts are over budget, and each is cut down to fit (how to cut is in [What d
 
 Under these assumptions, input drops from 26,000 to 13,650 tokens, roughly half. Whether the answer still has everything it needs must be checked with real questions and evals. Separately, `max_tokens` reserves about 1,000 tokens for the answer.
 
-A total budget alone lets growing tool results and history crowd out useful retrieval results. Log each part's token count in the trace, then assign budgets. Many systems find that tool definitions or long history occupy more than half the context, while the useful retrieved passages take only a small portion.
+A total budget alone lets growing tool results and history crowd out useful retrieval results. Log each part's token count in the trace, then assign budgets. With the assumed numbers above, history and tool results together start at 17,000 of the 26,000 tokens, over 60%, while the retrieved notes are 5,600. Measure your own trace to see how your system actually splits.
 
 <details class="deep">
 <summary>Before you build: how to measure each part's token count</summary>

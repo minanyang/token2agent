@@ -1,12 +1,15 @@
 ---
 # Generated from src/content/docs/reference/sources.md by scripts/zh-cn.mjs. Do not edit.
 title: 来源清单
-description: 这份路线引用的所有课程、书、文章、repo，附定位、偏向与日期。
+head:
+  - tag: title
+    content: AI/LLM 学习资源来源清单：课程、书、论文与文章｜Token2Agent
+description: 这份路线引用的所有课程、书、文章、论文与 repo，标出对应章节、定位与偏向，业界文章附发布日期。
 sidebar:
   order: 1
 ---
 
-这里列出本路线引用的课程、书、文章与 repo，每笔附有用途、偏向及日期。
+这里列出本路线引用的课程、书、文章、论文与 repo，每笔都标出对应章节。课程、书与官方文档附定位说明，业界文章附发布日期，论文以作者与年份标示；偏向（例如厂商研究）在需要时另外注明。
 
 - **推荐核对范围（2026-11-09）**：本次核对课程讲次、教材章号与作业主题时，以原始课纲、目录及作业说明为准；不代表逐堂看完视频、完成外部作业，或在每种硬件上跑过示例。外部资源都是选读，依推荐用途挑小节即可，仍需遵守该资源的前置要求。
 - **维护**：这个领域变化很快，每季检查一次。链接失效或内容过时，欢迎回报或发 PR
@@ -19,7 +22,7 @@ sidebar:
 
 | 课程 | 定位 | 对应章节 |
 |---|---|---|
-| [Stanford CS 329Z Engineering AI Agents](https://cs329z.stanford.edu/)（2026 秋） | 涵盖 agent 组件、优化、评估与安全的课程，课纲附读物。幻灯片随课程陆续公开（2026-11-09 核对：已有至 11/4 评估讲次的幻灯片），录像只在 Stanford 内部 | [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)、[S9 检索与 RAG](/zh-cn/stages/s09-rag/) 到 [S19 真实 agent 系统与毕业专题](/zh-cn/stages/s19-capstone/) |
+| [Stanford CS 329Z Engineering AI Agents](https://cs329z.stanford.edu/)（2026 秋） | 涵盖 agent 组件、优化、评估与安全的课程，课纲附读物。2026-12-08 核对：幻灯片已公开到 12/2 的讲次；课表为多数讲次连到 Stanford Online 的 YouTube 录像 | [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)、[S9 检索与 RAG](/zh-cn/stages/s09-rag/) 到 [S19 真实 agent 系统与毕业专题](/zh-cn/stages/s19-capstone/) |
 | [CMU 11-768 AI Agents](https://www.cmu-agents.com/)（Neubig、Fried，2026 秋） | 作业是 harness → evals → 训练，跟本路线最接近 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) 到 [S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [Stanford CS336 Language Modeling from Scratch](https://cs336.stanford.edu/) | 2026 春季，从零实践语言模型与训练、推论系统；需熟悉 Python、PyTorch、线性代数与概率 | [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/) 到 [S5 推论与 serving](/zh-cn/stages/s05-inference/) |
 | [Stanford CS224N](https://web.stanford.edu/class/cs224n/)（2026 冬） | NLP 到 LLM 的经典入门；第 4 份作业是 LLM 评估 | [S1 神经网络基础](/zh-cn/stages/s01-neural-networks/) 到 [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/)、[S8 Evals 方法论](/zh-cn/stages/s08-evals/) |
@@ -92,7 +95,7 @@ sidebar:
 | [Eval awareness in Claude Opus 4.6's BrowseComp performance](https://www.anthropic.com/research/eval-awareness-browsecomp) | 2026-03-06 | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/)、[S15 Multi-agent](/zh-cn/stages/s15-multi-agent/) |
 | [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) | 2026-03-24 | [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) |
 | [How we built Claude Code auto mode](https://www.anthropic.com/research/claude-code-auto-mode) | 2026-03-25 | [S16 安全与治理](/zh-cn/stages/s16-security/) |
-| [Scaling Managed Agents with stable interfaces](https://www.anthropic.com/research/managed-agents) | 2026-04-08 | [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
+| [Scaling Managed Agents: Decoupling the brain from the hands](https://www.anthropic.com/research/managed-agents)（浏览器分页标题为 Scaling Managed Agents with stable interfaces） | 2026-04-08 | [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | [An update on Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem) | 2026-04-23 | [S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude) | 2026-05-25 | [S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | 2026-11-06 | [S13 Memory 与个性化](/zh-cn/stages/s13-memory/) |
@@ -152,7 +155,7 @@ sidebar:
 
 | 来源 | 对应章节 |
 |---|---|
-| [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) | [S16 安全与治理](/zh-cn/stages/s16-security/) |
+| [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/)（2026-08-03；取代 2025 版） | [S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | [S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [CVE-2025-32711 (EchoLeak)](https://www.cve.org/CVERecord?id=CVE-2025-32711) | [S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [EU AI Act（Regulation (EU) 2024/1689）](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)（2024-06-13） | [S16 安全与治理](/zh-cn/stages/s16-security/) |
@@ -315,7 +318,7 @@ sidebar:
 | [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) | SSE 格式本身 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
 | [AWS Builder Center: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) | 重试与退避的工程实务 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
 | [Stripe: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency) | idempotency key 的设计 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
-| [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) | draft-08，尚未成为 RFC | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
+| [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) | draft-09（2026-11-21），尚未成为 RFC | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
 
 ## 论文
 
@@ -339,7 +342,7 @@ sidebar:
 | Welleck et al. 2024, [From Decoding to Meta-Generation](https://arxiv.org/abs/2406.16838) | [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/)、[S5 推论与 serving](/zh-cn/stages/s05-inference/) |
 | Shankar et al. 2024, [Who Validates the Validators?](https://arxiv.org/abs/2404.12272) | [S8 Evals 方法论](/zh-cn/stages/s08-evals/) |
 | Cemri et al. 2025, [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) | [S15 Multi-agent](/zh-cn/stages/s15-multi-agent/) |
-| Kwa et al. 2025, [Measuring AI Ability to Complete Long Tasks](https://arxiv.org/abs/2503.14499)（METR time horizon） | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) |
+| Kwa et al. 2025, [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499)（METR time horizon） | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) |
 | Opsahl-Ong et al. 2024, [MIPROv2](https://arxiv.org/abs/2406.11695) | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) |
 | Agrawal et al. 2025, [GEPA](https://arxiv.org/abs/2507.19457) | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) |
 | Beurer-Kellner et al. 2025, [Design Patterns for Securing LLM Agents against Prompt Injections](https://arxiv.org/abs/2506.08837) | [S16 安全与治理](/zh-cn/stages/s16-security/) |
@@ -414,7 +417,6 @@ sidebar:
 | [iThome 2025〈30 天带你实战 LLMOps：从 RAG 到观测与部署〉](https://ithelp.ithome.com.tw/users/20120069/ironman/8557) | LLMOps、观测、部署 | [S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | [iThome 2025〈前端工程师的AI应用开发实战：30天从Prompt到Production〉](https://ithelp.ithome.com.tw/users/20129072/ironman/8834) | 前端视角的 AI 应用 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/)、[S17 产品与 AI UX](/zh-cn/stages/s17-ai-ux/) |
 | [iThome 2026〈AI Agent 上线要想清楚的事：30 天拆解 Harness 的设计取舍〉](https://ithelp.ithome.com.tw/users/20150750/ironman/9868) | harness 设计取舍；Day 1 发表于 2026-09-15 | [S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) |
-| [iThome 2026〈Day 4 甚么是 Context Engineering〉](https://ithelp.ithome.com.tw/articles/10404121) | context engineering 入门；单篇文章，2026-08-23 | [S11 Context engineering](/zh-cn/stages/s11-context-engineering/) |
 
 iThome 系列是实践者的 30 天连载，质量不一。上表挑选得奖或主题相关的系列，适合搭配主教材阅读。
 
@@ -428,7 +430,7 @@ iThome 系列是实践者的 30 天连载，质量不一。上表挑选得奖或
 | [ZJU-LLMs/Foundations-of-LLMs](https://github.com/ZJU-LLMs/Foundations-of-LLMs) | 浙大《大模型基础》；有 model editing 专章 | [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/)、[S7 Prompt、structured output 与 workflows](/zh-cn/stages/s07-prompting/)、[S9 检索与 RAG](/zh-cn/stages/s09-rag/) |
 | [Lordog/dive-into-llms](https://github.com/Lordog/dive-into-llms) | 上海交大《动手学大模型》；安全相关 lab 多 | [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/)、[S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [datawhalechina/tiny-universe](https://github.com/datawhalechina/tiny-universe) | TinyTransformer / TinyEval / TinyRAG / TinyAgent 最小实践 | [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/)、[S8 Evals 方法论](/zh-cn/stages/s08-evals/)、[S9 检索与 RAG](/zh-cn/stages/s09-rag/)、[S12 Agent loop 与 harness](/zh-cn/stages/s12-agent-harness/) |
-| [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) | SGLang 官方合作课程，自己写推论服务器。该课程的第三部分尚未完成 | [S5 推论与 serving](/zh-cn/stages/s05-inference/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
+| [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) | SGLang 官方合作课程，自己写推论服务器。2026-12-08 核对：README 标示第 0 到第 IV 部分都已完成（中英文），配套视频仍在陆续上传 | [S5 推论与 serving](/zh-cn/stages/s05-inference/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | [datawhalechina/all-in-rag](https://github.com/datawhalechina/all-in-rag) | S9 检索与 RAG 的中文补充教材，含检索优化与实践；示例偏 Milvus | [S9 检索与 RAG](/zh-cn/stages/s09-rag/) |
 | [datawhalechina/hello-agents](https://github.com/datawhalechina/hello-agents) | 从零建 agent 的完整教材；context engineering、memory、agentic RL 深。偏中国技术栈 | [S11 Context engineering](/zh-cn/stages/s11-context-engineering/) 到 [S15 Multi-agent](/zh-cn/stages/s15-multi-agent/) |
 | [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab) | GRPO 变体、Search-R1、ReTool 可执行重现 | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) |
@@ -438,4 +440,4 @@ iThome 系列是实践者的 30 天连载，质量不一。上表挑选得奖或
 | [d2l-zh 动手学深度学习](https://github.com/d2l-ai/d2l-zh) | 深度学习基础；2024 后未更新 | [S1 神经网络基础](/zh-cn/stages/s01-neural-networks/) 到 [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/) |
 | [youngyangyang04/llm-master](https://github.com/youngyangyang04/llm-master) | LLM 全端学习路线；工程验收标准可参考。含付费训练营与代储值链接，求职导向重 | [S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | [datawhalechina/self-llm](https://github.com/datawhalechina/self-llm) | 各模型的微调与部署食谱 | [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
-| [datawhalechina/llm-cookbook](https://github.com/datawhalechina/llm-cookbook) | 吴恩达系列短课的中文版；〈Building Systems with the ChatGPT API〉可当 API 入门暖身。2025-06 后未更新 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |
+| [datawhalechina/llm-cookbook](https://github.com/datawhalechina/llm-cookbook) | 吴恩达系列短课的中文版；〈Building Systems with the ChatGPT API〉可当 API 入门暖身。主要内容停在 2025-06，2026-12-07 有一次选修 ReAct 笔记的修正 | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/) |

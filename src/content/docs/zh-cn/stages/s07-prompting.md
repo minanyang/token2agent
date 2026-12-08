@@ -3,7 +3,7 @@
 title: S7 Prompt、structured output 与 workflows
 head:
   - tag: title
-    content: Prompt engineering 教学与 structured output（S7）｜Token2Agent
+    content: Prompt engineering、结构化输出与 workflow 教学（S7）｜Token2Agent
 description: Prompt engineering 实践：写好系统提示词与 few-shot 示例，用 JSON schema 拿到稳定的 structured output，看懂 function calling，再用固定的 workflow 组出可靠的功能。
 sidebar:
   order: 7
@@ -47,7 +47,7 @@ sidebar:
 
 不写程序的读者可以略过 Python／TypeScript 代码；prompt、笔记与 JSON 示例请照常读。
 
-这四步的顺序由程序决定，模型只负责每一步的内容，因此属于 workflow（← [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)）。下面会分别说明。小林的标签词表固定为 5 个：设计、行销、预算、读书心得、项目A。之后各章提到笔记标签，都沿用这一组。本章使用以下这则 10/14 设计团队会议笔记，今天是 2026-11-07：
+这四步的顺序由程序决定，模型只负责每一步的内容，因此属于 workflow（← [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)）。下面会分别说明。小林的标签词表固定为 5 个：设计、行销、预算、读书心得、项目 A。之后各章提到笔记标签，都沿用这一组。本章使用以下这则 10/14 设计团队会议笔记，今天是 2026-11-07：
 
 ```text
 10/14 设计团队开会，小林、Amy、Ben 出席。Q4 改版预算上限 48 万，小林负责追踪。下次 10/28 再开。
@@ -79,7 +79,7 @@ Prompt 写得清楚，模型才知道任务、限制和输出长什么样子；�
 
 ```text
 <today>2026-11-07</today>
-<tag_list>设计, 行销, 预算, 读书心得, 项目A</tag_list>
+<tag_list>设计, 行销, 预算, 读书心得, 项目 A</tag_list>
 <note>10/14 设计团队开会，小林、Amy、Ben 出席。Q4 改版预算上限 48 万，小林负责追踪。下次 10/28 再开。</note>
 只输出 JSON。
 ```
@@ -128,7 +128,7 @@ Sclar et al. 2023 在 few-shot 设置下，用 LLaMA-2-13B 测到同一任务只
   "type": "object",
   "properties": {
     "type":    { "enum": ["会议", "读书", "待办", "其他"] },
-    "tags":    { "type": "array", "items": { "enum": ["设计", "行销", "预算", "读书心得", "项目A"] },
+    "tags":    { "type": "array", "items": { "enum": ["设计", "行销", "预算", "读书心得", "项目 A"] },
                  "maxItems": 3 },
     "date":    { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "todos":   { "type": "array", "items": { "type": "string" } },
@@ -242,7 +242,7 @@ prompts/
 | Orchestrator-workers | 一个模型动态拆解任务、分派给 worker，再汇总 | 无法事先知道要拆成几个子任务 | 「把这个月的读书笔记整理成大纲」：事先不知道有几篇、要分几组 |
 | Evaluator-optimizer | 一个模型产生，另一个模型依标准评估并给反馈，循环到通过 | 有明确评估标准，而且迭代确实会变好 | 写周报摘要，评估「每点都有对应笔记、不超过 200 字」，不过就改写 |
 
-**追一次 routing。** 用户输入「把昨天的会议笔记都加上项目A 标签」：
+**追一次 routing。** 用户输入「把昨天的会议笔记都加上项目 A 标签」：
 
 1. 分类 prompt（`route_request` v2）用 structured output 返回 `{ "route": "整理标签" }`，`route` 的 schema 是只有三个值的 `enum`，所以不可能出现第四种答案。
 2. 程序依 `route` 选择 `retag_notes` 的 prompt，交给它处理。

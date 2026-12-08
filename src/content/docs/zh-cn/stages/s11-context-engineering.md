@@ -3,7 +3,7 @@
 title: S11 Context engineering
 head:
   - tag: title
-    content: Context engineering 教学：预算与缓存（S11）｜Token2Agent
+    content: Context engineering 教学：context 放什么、token 预算与 prompt caching（S11）｜Token2Agent
 description: Context engineering 教学：决定一次调用该放什么进 context，怎么排序、截断与摘要、订出 token 预算，认出 context 失效的类型，并用 prompt caching 省下成本与延迟。
 sidebar:
   order: 11
@@ -89,7 +89,7 @@ Anthropic 用 attention budget（注意力预算）来描述这个限制。模�
 
 在这组假设数字下，输入从 26,000 降到 13,650 token，少了约一半。是否仍保留回答所需信息，要用实际问题和 eval 验证。另外用 `max_tokens` 替回答预留约 1,000 token。
 
-只限制总数，工具结果和历史这些容易膨胀的部分，就可能挤掉有用的检索结果。先在 trace 里记录各部分的 token 数，再分别订预算。很多系统第一次量就会发现，工具定义或过长的历史占了一半以上，真正有用的检索结果只占一小块。
+只限制总数，工具结果和历史这些容易膨胀的部分，就可能挤掉有用的检索结果。先在 trace 里记录各部分的 token 数，再分别订预算。以上面的假设数字来说，对话历史和工具结果原本合计 17,000 token，占 26,000 的六成以上，检索到的笔记只有 5,600。你的系统实际怎么分配，要在自己的 trace 里量。
 
 <details class="deep">
 <summary>准备动手做：怎么量每一部分的 token 数</summary>
@@ -438,7 +438,6 @@ LongLLMLingua（Jiang et al. 2023）用小模型删掉 prompt 中较不重要的
 ### 中文资源
 
 - [台大 李宏毅 Introduction to GenAI and ML 2025 秋](https://speech.ee.ntu.edu.tw/~hylee/GenAI-ML/2025-fall.php) — 繁中；〈上下文工程〉一讲。
-- [iThome 2026〈Day 4 甚么是 Context Engineering〉](https://ithelp.ithome.com.tw/articles/10404121) — 繁中入门；内容未核对。
 - [datawhalechina/hello-agents](https://github.com/datawhalechina/hello-agents) — 简中；第 9 章 context engineering。
 
 ### 接下来

@@ -256,6 +256,8 @@ Batching 提高整個系統的吞吐量，但每個人的 TPOT 會稍微變長�
 
 快取只認完全相同的前綴：開頭改了一個字（例如在系統提示詞最前面放了當下時間），之後的 KV cache 全部不同，整段都要重算；快取也會在一段時間沒用後過期。怎麼安排 context 來提高命中率 → [S11 Context engineering](/stages/s11-context-engineering/)。
 
+### ★ 怎麼讓輸出符合 JSON 格式？
+
 **Constrained decoding。** 每一步 decode 時，依照 JSON schema 或文法算出「目前允許哪些 token」，把其他 token 的機率設成 0，再從剩下的候選裡選。例如輸出已經是 `{"title": `，schema 規定 title 是字串，這一步就不能選數字或 `{`，只能選能開始一個字串的 token。所以只要生成正常結束，輸出就符合文法。代價是每一步多一點計算，而且可能把模型推向它本來不太想選的 token（實際使用 → [S7 Prompt、structured output 與 workflows](/stages/s07-prompting/)）。
 
 即使用了 constrained decoding，輸出仍可能因 `max_tokens` 截斷或模型拒答而不完整，程式端還是要檢查。
@@ -346,7 +348,7 @@ Batching 提高整個系統的吞吐量，但每個人的 TPOT 會稍微變長�
 - 這一步的實測結果會在 S18 部署與架構用來和 API 比較成本。
 - 卡住時：
   - 重讀：[KV cache](#-kv-cache-存什麼佔多少)、[batching](#-怎麼同時服務很多人)、[加速方法](#-加速會改變輸出嗎)
-  - 延伸：zero-to-sglang Part II 已公開的 KV cache 實作；continuous batching 與 paged KV cache 另對照 nano-vllm 的 scheduler 與 block manager（zero-to-sglang 後續章節仍在更新）
+  - 延伸：zero-to-sglang Part II 的 KV cache、continuous batching 與 paged KV cache 章節；也可以對照 nano-vllm 的 scheduler 與 block manager
 
 </section>
 
@@ -438,7 +440,7 @@ Batching 提高整個系統的吞吐量，但每個人的 TPOT 會稍微變長�
 
 ### 中文資源
 
-- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — 簡中 / 英文；Datawhale 與 RadixArk（SGLang 團隊創立的公司）合作的課程，部分章節由 SGLang 核心成員撰寫。Part I（概念，不需 GPU）與 Part II（自己寫 mini-sglang）可補充本章的概念與程式；Part II、Part III 都仍在更新，先確認目錄中的章節狀態，不要把整條實作路線視為已完成。
+- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — 簡中 / 英文；Datawhale 與 RadixArk（SGLang 團隊創立的公司）合作的課程，部分章節由 SGLang 核心成員撰寫。Part I（概念，不需 GPU）與 Part II（自己寫 mini-sglang）可補充本章的概念與程式。2026-12-08 查看時，README 標示 Part 0–IV 文字章節都已完成，配套影片仍在製作。
 - [datawhalechina/diy-llm](https://github.com/datawhalechina/diy-llm) — 簡中；第 6 章（GPU 與 FlashAttention）、第 7 章（GPU 程式設計與 Triton）、第 10 章（KV cache、speculative decoding、量化、continuous batching）。
 
 </section>

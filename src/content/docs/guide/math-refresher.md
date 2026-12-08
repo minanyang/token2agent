@@ -2,8 +2,8 @@
 title: 數學補給
 head:
   - tag: title
-    content: AI 數學入門：softmax、標準誤與 cosine｜Token2Agent
-description: 學 AI 與 LLM 會用到的六個數學與統計工具：連鎖律、softmax、對數圖、標準誤、bootstrap 信賴區間、cosine 相似度，各附一個能手算的小例子。
+    content: 本路線的數學補給：softmax、標準誤等六個工具｜Token2Agent
+description: 這份路線用到的六個數學與統計工具速查：連鎖律、softmax、對數圖、標準誤、bootstrap 信賴區間、cosine 相似度，各附一個能手算的小例子。
 sidebar:
   order: 4
 ---
@@ -70,6 +70,8 @@ API 的 `temperature` 參數就是這個 T，但部分 API 已不接受這些參
 - 95% 信賴區間大約是「估計值 ± 1.96 × SE」。
 
 **例子**：50 題、通過率 0.8。SE = √(0.8 × 0.2 / 50) = √0.0032 ≈ 0.057，95% 信賴區間約 ±11 個百分點，也就是 69%–91%。題數變 4 倍（200 題），SE 才減半（約 ±5.5 個百分點）。所以想看出幾個百分點的差異，通常需要數百題。
+
+題數少、或通過率接近 0% 或 100% 時，± 1.96 × SE 這個近似會失準（區間偏窄，甚至超出 100%），改用[下一節](#bootstrap-信賴區間)提到的 Wilson 區間；同一個例子的 Wilson 區間約 67%–89%。
 
 **用在**：[S4 Post-training 與 reasoning](/stages/s04-post-training/)（GRPO 的組內標準差、self-consistency 比較）、[S8 Evals 方法論](/stages/s08-evals/)（統計一節）。
 

@@ -2,8 +2,8 @@
 title: Model Project (M1–M5)
 head:
   - tag: title
-    content: 'Build an LLM from Scratch: Five Python Projects (M1–M5) | Token2Agent'
-description: 'Five Python projects that build an LLM from scratch: hand-written autograd, a GPT from zero, small-model pretraining, post-training from SFT to GRPO, and finally your own inference server, following the model chapters S1–S5.'
+    content: 'Hands-on LLM Internals: Five Python Projects (M1–M5) | Token2Agent'
+description: 'Five Python projects through each part of an LLM: hand-written autograd, a GPT from zero, small-model pretraining, post-training an open Qwen3 model from SFT to GRPO, and your own inference server, following the model chapters S1–S5.'
 sidebar:
   order: 1
 ---

@@ -2,7 +2,7 @@
 title: S16 Security and Governance
 head:
   - tag: title
-    content: "AI Agent Security: Defending Against Prompt Injection (S16) | Token2Agent"
+    content: "AI Agent Security and Governance: Prompt Injection Defense (S16) | Token2Agent"
 description: An introduction to AI agent security. Use the lethal trifecta to spot when an agent can be hijacked, reproduce an indirect prompt injection, block it with structural defenses instead of detection, and write a personal-data and data-governance plan.
 sidebar:
   order: 16
@@ -67,14 +67,14 @@ The S10 Tools and MCP confirmation screen would show "Send to helper@example.net
 
 They do, under the same conditions as the example above. [EchoLeak (CVE-2025-32711)](https://www.cve.org/CVERecord?id=CVE-2025-32711) is a Microsoft 365 Copilot vulnerability disclosed in 2025, classified as AI command injection that can lead to information disclosure. The attacker sends an email carrying hidden instructions. Later the user asks an ordinary question, retrieval pulls that email into the context, and the instructions make Copilot encode internal data into a link that loads automatically, sending it out. The user doesn't have to click anything (zero-click).
 
-The shared vocabulary for organizing these risks is OWASP's two lists: the Top 10 for LLM Applications 2025 (item one is prompt injection) and the Top 10 for Agentic Applications 2026 (published 2025-12-09; item one is agent goal hijack).
+The shared vocabulary for organizing these risks is OWASP's two lists: the Top 10 for LLM Applications 2026 (published 2026-08-03; item one is still prompt injection) and the Top 10 for Agentic Applications 2026 (published 2025-12-09; item one is agent goal hijack).
 
 Checklists help audit controls, but do not tell you which tools to remove. You still need a design method.
 
 <details class="deep">
 <summary>Going deeper: the full items on both lists</summary>
 
-- **OWASP Top 10 for LLM Applications 2025**: prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation, unbounded consumption.
+- **OWASP Top 10 for LLM Applications 2026**: prompt injection, sensitive information disclosure, excessive agency, supply chain, data and model poisoning, unbounded consumption, misinformation, Hidden Context Exposure, vector and embedding weaknesses, improper output handling.
 - **OWASP Top 10 for Agentic Applications 2026**: Agent Goal Hijack, tool misuse, identity and privilege abuse, agentic supply chain, unexpected code execution, memory and context poisoning, Insecure Inter-Agent Communication, cascading failures, human-agent trust exploitation, Rogue Agents.
 
 </details>
@@ -174,11 +174,11 @@ An egress allowlist restricts destinations, but not the identity used or the rec
 <details class="deep">
 <summary>Before you build: two ways to isolate credentials</summary>
 
-Summarized from Anthropic's "How we contain Claude across products."
+The first point is summarized from Anthropic's "How we contain Claude across products." The other two are this chapter's own additions, not from the article.
 
-- **Dedicated token**: credentials stay in the host's keychain. The sandbox (a VM in the article) only gets a dedicated token, issued per session with a narrower scope, that can be revoked separately from the user's own token. An egress proxy inside the VM only lets through requests carrying this token, so any other API key an attacker smuggles in through a file is rejected, and the attacker can't switch to their own account to send data out.
-- **Host-side proxy attaches credentials**: another common approach is to have no credentials in the sandbox at all, and let a proxy on the host attach them as requests go out.
-- **Authorization checks at the tool layer**: before each tool runs, check permissions against the initiator's identity (for example the user ID and this session's scope), not just "does the agent have this permission."
+- **Dedicated token (the article's approach)**: credentials stay in the host's keychain and never enter the sandbox (a VM in the article). The VM only gets a dedicated token, issued per session with a narrower scope, that can be revoked separately from the user's own token. A proxy inside the VM intercepts traffic to Anthropic's API and only lets through requests carrying this token, so any other API key an attacker smuggles in through a file is rejected, and the attacker can't switch to their own account to send data out. That proxy only covers requests to Anthropic's API; other outbound connections are limited by the egress allowlist and the VM boundary.
+- **Host-side proxy attaches credentials (this chapter's addition)**: another common approach is to have no credentials in the sandbox at all, and let a proxy on the host attach them as requests go out.
+- **Authorization checks at the tool layer (this chapter's addition)**: before each tool runs, check permissions against the initiator's identity (for example the user ID and this session's scope), not just "does the agent have this permission."
 
 </details>
 
@@ -196,7 +196,7 @@ The countermeasures are the same as for any software supply chain: pin versions,
 
 A **guardrail** is a check added before or after the model. It can sit at the input (before the model), the output (before returning to the user) or the tools (before an action runs). It lowers likelihood, but it has both false positives and false negatives, and you should report both numbers.
 
-Having a human approve every action isn't enough. Anthropic's post on Claude Code auto mode notes that users approved 93% of permission prompts. After enough clicks people stop reading; this is called **approval fatigue**. Save approvals for high-risk actions and state clearly what will happen (→ [S17 Product and AI UX](/en/stages/s17-ai-ux/)). The same post switches to an **action classifier** that judges each action automatically, and publishes its numbers: on real traffic the full pipeline's FPR is 0.4%; on 52 real overeager actions, the FNR is 17%, which the post calls "the honest number."
+Having a human approve every action isn't enough. Anthropic's post on Claude Code auto mode notes that users approved 93% of manual permission prompts. After enough clicks people stop reading; this is called **approval fatigue**. Save approvals for high-risk actions and state clearly what will happen (→ [S17 Product and AI UX](/en/stages/s17-ai-ux/)). The same post switches to an **action classifier** that judges each action automatically, and publishes its numbers: on real traffic the full pipeline's FPR is 0.4%; on 52 real overeager actions, the FNR is 17%, which the post calls "the honest number."
 
 Definitions: FPR = legitimate actions blocked ÷ all legitimate actions; FNR = attacks allowed ÷ all attacks. Suppose you build a classifier for `email_send` and test it on 1,000 legitimate sends and 50 attacks:
 
@@ -239,7 +239,7 @@ This chapter isn't legal advice; it only lists the questions to ask.
 <details class="deep">
 <summary>Going deeper: EU AI Act and Taiwan timelines</summary>
 
-- **EU AI Act**: the 2026 Digital Omnibus amendment (Regulation (EU) 2026/1744) pushed back the application date for high-risk AI system obligations: originally 2026-08-02, now 2027-12-02 for Annex III systems and 2028-08-02 for Annex I systems. For other obligations, go by the full text in the Official Journal on EUR-Lex.
+- **EU AI Act**: the 2026 Digital Omnibus amendment (Regulation (EU) 2026/1744) pushed back the application date for high-risk AI system obligations: Annex III systems move from 2026-08-02 to 2027-12-02, and Annex I systems from 2027-08-02 to 2028-08-02. For other obligations, go by the full text in the Official Journal on EUR-Lex.
 - **Taiwan's AI Basic Act**: passed its third reading in the Legislative Yuan on 2025-12-23 and was promulgated and took effect on 2026-01-14. Follow-up work happens on two levels: the Ministry of Digital Affairs leads an AI risk-classification framework, and each sector regulator then sets management rules and industry guidelines for AI risks in its own domain (the Executive Yuan asked for these to be finished before January 2028). See the [Executive Yuan press release (2026-05-21)](https://www.ey.gov.tw/Page/9277F759E41CCD91/999df6da-6539-4941-913f-5125d684c58d) *(in Chinese)*.
 
 </details>
@@ -448,7 +448,7 @@ The lecture already covers what this chapter needs. The material below is for re
 ### Frameworks and risk lists
 
 - [Simon Willison: The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (2025-06-16) — the original trifecta post. Short, with many examples of real products being broken.
-- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) — each item has attack scenarios and mitigations; LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure and LLM06 Excessive Agency are most worth reading in full.
+- [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) (2026-08-03) — each item has attack scenarios and mitigations; LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure and LLM03 Excessive Agency are most worth reading in full.
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) (2025-12-09) — a risk list specific to agents; use it as a checklist when auditing.
 - [Meta: Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/) (2025-10-31) — several scenarios showing how to remove one of the three.
 
@@ -473,7 +473,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Courses
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/), the Agent Safety & Guardrails session (read once the slides are public); the security session of [CMU 11-768](https://www.cmu-agents.com/).
+- [Stanford CS 329Z](https://cs329z.stanford.edu/), the Agent Safety & Guardrails session (2026-11-18; slides and recording are public); the security session of [CMU 11-768](https://www.cmu-agents.com/).
 - [Princeton COS 598A AI Safety](https://princeton-polaris-lab.github.io/ai-safety-course) — classic jailbreak papers and safety cases (structured arguments for "why this system is safe enough").
 - [Harvard CS 2881R AI Safety](https://boazbk.github.io/mltheoryseminar/) — sessions on model specs and reward hacking.
 

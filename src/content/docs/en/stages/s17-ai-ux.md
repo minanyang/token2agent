@@ -10,7 +10,7 @@ sidebar:
 ---
 
 :::note[This chapter]
-**Prerequisites**: [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) (you can attempt this core exercise early after S6, but first read this chapter's tool-state, approval and cancellation mechanisms; basic backend and testing skills are needed, plus frontend skills for the web version); the advanced exercise builds on your work from [S8 Evals Methodology](/en/stages/s08-evals/), [S13 Memory and Personalization](/en/stages/s13-memory/), [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) and [S16 Security and Governance](/en/stages/s16-security/); the lecture cites a few examples from the last two, which you can skip if you haven't read them
+**Prerequisites**: [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/). You can attempt this chapter's core exercise early, right after S6, but first read this chapter's tool-state, approval and cancellation mechanisms. The core exercise also needs basic backend and testing skills, plus frontend skills for the web version. The advanced exercise builds on your work from [S8 Evals Methodology](/en/stages/s08-evals/), [S13 Memory and Personalization](/en/stages/s13-memory/), [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) and [S16 Security and Governance](/en/stages/s16-security/). The lecture cites a few examples from S14 and S16, which you can skip if you haven't read them
 
 **Next**: → [S18 Deployment and Architecture](/en/stages/s18-deployment/), [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/)
 :::
@@ -23,7 +23,7 @@ sidebar:
 
 ## What this chapter covers
 
-Building on streaming and cancellation from S6 LLM APIs and Application Basics, this chapter designs an interface users can understand, stop and correct. S16 Security and Governance reported that users approve 93% of permission prompts, raising a design problem: how can confirmation remain useful despite approval fatigue? The interface also determines the data you can collect and monitor in production, so it comes before S18 Deployment and Architecture.
+Building on streaming and cancellation from S6 LLM APIs and Application Basics, this chapter designs an interface users can understand, stop and correct. S16 Security and Governance cited Anthropic's post on Claude Code auto mode, which reports that Claude Code users approve 93% of manual permission prompts. That raises a design problem: how can confirmation remain useful despite approval fatigue? The interface also determines the data you can collect and monitor in production, so it comes before S18 Deployment and Architecture.
 
 ## After this chapter you can
 
@@ -232,7 +232,7 @@ Make personalization visible and correctable. Hidden personalization can feel li
 
 **Usability testing** watches real users operate the interface. It measures behavior, not opinions. Find a few people who weren't involved in building it and give them concrete tasks; ask them to say their thoughts aloud as they go (think-aloud). You only observe; no hints. For each task, record whether it was completed, how long it took and where they got stuck. Fix the worst problems, then test again.
 
-Example: the task "Organize last week's tax notes and email them to your accountant." The second participant didn't finish: the confirmation card was only visible after scrolling down, and they thought the assistant had frozen. After pinning the confirmation card above the input box, the retest took 1.5 minutes.
+A hypothetical example (illustrative, not a real test result): the task "Organize last week's tax notes and email them to your accountant." The second participant didn't finish: the confirmation card was only visible after scrolling down, and they thought the assistant had frozen. After pinning the confirmation card above the input box, the retest took 1.5 minutes.
 
 Asking whether the product is easy to use often produces polite answers. Two participants can reveal the worst problems, but comparing success rates between versions requires more people (← S8 Evals Methodology).
 
@@ -436,6 +436,6 @@ The lecture already covers what this chapter needs. The material below is for re
 
 - Chip Huyen, *AI Engineering* (paid book), ch1 (deciding whether to build an AI application) and ch10 (architecture and user feedback); the [companion repo](https://github.com/chiphuyen/aie-book) has summaries.
 - [Stanford CS 224G](https://web.stanford.edu/class/cs224g/) — startup-oriented; the product sessions.
-- [Stanford CS 329Z](https://cs329z.stanford.edu/), the Proactive Agents session (read once the slides are public).
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) L19 Proactive Agents (Dec 2; slides and video are posted; numbered by the course's slide files) — proactive personal agents, and when an agent should act on its own versus wait for the user.
 
 </section>

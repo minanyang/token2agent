@@ -3,12 +3,12 @@ title: How to Use This Roadmap
 head:
   - tag: title
     content: How to Use This AI/LLM Roadmap | Token2Agent
-description: 'How to use this AI/LLM roadmap: choosing the application or the model route, the Simple and Deep reading modes, how each chapter is structured, how the exercises work, and a sample study plan.'
+description: 'How to use this AI/LLM roadmap: choosing the application route or the full route, the Simple and Deep reading modes, how each chapter is structured, how the exercises work, and a sample study plan.'
 sidebar:
   order: 1
 ---
 
-Each chapter has a lecture you can read without opening external resources. Further reading offers optional material from 30+ university courses, textbooks and industry guides. The complete list is in [Sources](/en/reference/sources/).
+Each chapter has a lecture you can read without opening external resources. Further reading offers optional picks from university courses, textbooks and industry guides. All 300+ sources are listed in [Sources](/en/reference/sources/).
 
 ## Choose a route
 
@@ -69,7 +69,7 @@ In Simple mode, click a Before you build or Going deeper title to open that bloc
 4. **Write it by hand first, frameworks last.** Write the agent loop and harness yourself so you know what a framework does for you, then compare frameworks.
 5. **Start simple and upgrade on evidence.** Prompt → RAG → fine-tuning; workflow → agent; single agent → multi-agent. Every upgrade needs eval results to back it.
 6. **Security starts early.** S9 Retrieval and RAG, S10 Tools and MCP, S12 The Agent Loop and Harness and S13 Memory and Personalization each have a 🔒 security checkpoint; S16 Security and Governance goes deep.
-7. **Sources are dated, and benchmarks have flaws.** This field moves fast. Every source carries a date and every benchmark comes with its known problems.
+7. **Sources are dated, and benchmarks have flaws.** This field moves fast. Articles and courses carry a date or term, official docs come with a reminder to check the current version, and every benchmark comes with its known problems.
 
 ## How the exercises work
 

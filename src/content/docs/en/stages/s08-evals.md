@@ -173,7 +173,7 @@ Shankar et al. 2024 describe **criteria drift**: your definition of a good answe
 
 - **Too few fails**: when the system does well, maybe only 2–3 of 30 cases fail, and TNR can't be measured meaningfully. You can generate an extra batch of outputs with a smaller model or a deliberately weakened prompt just to get enough fail samples for calibrating the judge; these outputs don't count toward the system's own pass rate.
 - **TPR / TNR need intervals too**: they're also proportions estimated from a limited sample. With only 10 fails, the 95% confidence interval for TNR = 0.8 is about ±25 percentage points (√(0.8 × 0.2 ÷ 10) ≈ 0.126, times 1.96), so the true TNR could be anywhere from 0.55 to 1. A wide interval is a conclusion in itself: you need more fail samples. When n is small and p is close to 0 or 1, this formula's interval is inaccurate (the upper bound in this example goes past 1); use the Wilson interval instead (about 0.49–0.94 here).
-- **Estimating the pass rate from the judge's results**: the pass rate a judge reports carries the judge's own errors. When TPR and TNR are both high, the effect is small; when TNR is low, the judge's reported pass rate will be higher than the real one.
+- **Estimating the pass rate from the judge's results**: the pass rate a judge reports carries the judge's own errors. When TPR and TNR are both high, the effect is small; when TNR is low, the judge's reported pass rate will be higher than the real one. The standard correction is the Rogan–Gladen formula: true pass rate ≈ (judge pass rate + TNR − 1) ÷ (TPR + TNR − 1), usable only when TPR + TNR > 1. Illustrative example: with the TPR 0.9 and TNR 0.7 from above, and an assumed judge pass rate of 60%, the corrected rate is (0.6 + 0.7 − 1) ÷ (0.9 + 0.7 − 1) = 0.3 ÷ 0.6 = 50%. TPR and TNR are themselves estimated from the human-labeled sample and carry their own error, so the corrected interval is wider than a bootstrap on the judge's labels alone.
 
 </details>
 
@@ -381,6 +381,7 @@ Acceptance criteria: the pass rate of the original 60 outputs with a 95% bootstr
 - TypeScript: use structured output (← S7 Prompts, Structured Output and Workflows) to make the judge output `{reason, pass}`; write the bootstrap yourself in about 20 lines.
 - Python: pandas to organize labels; [`scipy.stats.bootstrap`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) for the interval.
 - Labeling tool: a spreadsheet is enough. If you want it faster, build a small web page where you label one at a time with `p` / `f`, a Streamlit page, Jupyter `ipywidgets` buttons or a terminal script; it usually takes 30–60 minutes.
+- If the judge's TNR is low in step 7, you can also correct the pass rate with the Rogan–Gladen formula in the expandable section of [Can you trust a model grader?](#-can-you-trust-a-model-grader) and report it next to the uncorrected number (not part of the acceptance criteria).
 - Cost: generating 60 outputs plus a few hundred calls for judge iteration usually comes to under $2 with a cheap model.
 - If you get stuck:
   - Reread: [How does the system actually fail?](#-how-does-the-system-actually-fail), [Can you trust a model grader?](#-can-you-trust-a-model-grader) (including "too few fails"), [How big a gap counts as a real improvement?](#-how-big-a-gap-counts-as-a-real-improvement)
@@ -521,7 +522,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Courses and tools
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) lectures 13 and 15 (fall 2026; read lecture 15 once its slides are public); assignment 4 (LLM evaluation) of [Stanford CS224N](https://web.stanford.edu/class/cs224n/).
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) lectures 13 and 15 (fall 2026; Nov 4 on agent evaluation and Nov 11 on LLM-as-judge, slides posted); assignment 4 (LLM evaluation) of [Stanford CS224N](https://web.stanford.edu/class/cs224n/).
 - [anthropics/courses](https://github.com/anthropics/courses) — the prompt evaluations course, with runnable examples. Archived.
 - [Ragas](https://docs.ragas.io/) and other RAG evaluation frameworks — used in S9 Retrieval and RAG; understand how their metrics are computed before you rely on them.
 

@@ -1,13 +1,16 @@
 ---
 title: 概念索引
-description: 每個概念在哪一章首次教，在哪些章深化。
+head:
+  - tag: title
+    content: AI/LLM 概念索引：每個概念在哪一章首次教｜Token2Agent
+description: AI/LLM 學習路線的概念對照表：從 backprop、attention、KV cache 到 RAG、MCP 與 agent evals，每個概念在哪一章首次教、在哪些章深化，以及應用路線先在模型速成概覽哪些概念。
 sidebar:
   order: 3
 ---
 
 每個概念由一章首次介紹，其他章再進一步說明。應用路線不要求先讀 Part I，需要的概念會先在[模型速成](/guide/app-first/#模型速成)概覽，下表也會標明。各章用「（← S2 Transformer 與 decoding）」標記概念來源，用「（→ S16 安全與治理）」標記之後深入說明的章節。
 
-想找某個概念，可以先查下表。連鎖律、softmax、對數圖、標準誤、bootstrap 與 cosine 相似度等工具，另外整理在[數學補給](/guide/math-refresher/)，相關列也附有對應小節。章名前的代號讀法見[代號怎麼讀](/guide/how-to-use/#代號怎麼讀)。
+想找某個概念，可以先查下表。連鎖律、softmax、對數圖、標準誤、bootstrap 與 cosine 相似度等工具，另外整理在[數學補給](/guide/math-refresher/)，相關列也附有對應小節。術語的一句話定義見[術語表](/reference/glossary/)。章名前的代號讀法見[代號怎麼讀](/guide/how-to-use/#代號怎麼讀)。
 
 ## 模型
 
@@ -41,7 +44,7 @@ sidebar:
 | Prefill / decode、KV cache | [S5 推論與 serving](/stages/s05-inference/)（[S0 AI 系統概觀](/stages/s00-big-picture/)、模型速成先概覽） | [S6 LLM API 與應用基本功](/stages/s06-llm-api/)、[S11 Context engineering](/stages/s11-context-engineering/)、[S18 部署與架構](/stages/s18-deployment/) |
 | Continuous batching、PagedAttention | [S5 推論與 serving](/stages/s05-inference/) | [S18 部署與架構](/stages/s18-deployment/) |
 | TTFT / TPOT / goodput | [S5 推論與 serving](/stages/s05-inference/) | [S6 LLM API 與應用基本功](/stages/s06-llm-api/)（量 TTFT）、[S18 部署與架構](/stages/s18-deployment/) |
-| Prompt caching（KV prefix 重用） | [S5 推論與 serving](/stages/s05-inference/)（應用路線：模型速成概覽，[S11 Context engineering](/stages/s11-context-engineering/) 主教） | [S18 部署與架構](/stages/s18-deployment/) |
+| Prompt caching（KV prefix 重用） | [S5 推論與 serving](/stages/s05-inference/)（應用路線：模型速成先概覽） | [S11 Context engineering](/stages/s11-context-engineering/)（怎麼排序才能命中快取；應用路線在這一章學完整用法）、[S18 部署與架構](/stages/s18-deployment/) |
 | Constrained decoding 機制 | [S5 推論與 serving](/stages/s05-inference/) | [S7 Prompt、structured output 與 workflows](/stages/s07-prompting/) |
 | 加速分類（FlashAttention、speculative decoding） | [S5 推論與 serving](/stages/s05-inference/) | — |
 

@@ -2,7 +2,7 @@
 title: S16 安全與治理
 head:
   - tag: title
-    content: AI agent 安全：prompt injection 防禦（S16）｜Token2Agent
+    content: AI agent 安全與治理：prompt injection 防禦（S16）｜Token2Agent
 description: AI agent 安全入門：用 lethal trifecta 判斷 agent 什麼時候會被劫持，重現間接 prompt injection，用結構性防禦而不是偵測來擋，並寫出個資與資料治理的規劃。
 sidebar:
   order: 16
@@ -67,14 +67,14 @@ S10 工具與 MCP 的確認畫面會顯示「寄給 helper@example.net」，但�
 
 發生過，而且條件和上面的例子一樣。[EchoLeak（CVE-2025-32711）](https://www.cve.org/CVERecord?id=CVE-2025-32711)是 2025 年公開的 Microsoft 365 Copilot 漏洞，被歸類為 AI command injection，可導致資訊外洩。攻擊者寄一封夾帶隱藏指令的 email；使用者之後問一個普通問題，檢索把這封信撈進 context，指令就讓 Copilot 把內部資料編進一個會自動載入的連結送出去。使用者不必點任何東西（zero-click）。
 
-整理風險的共同語言是 OWASP 的兩份清單：Top 10 for LLM Applications 2025（第一項是 prompt injection），以及 Top 10 for Agentic Applications 2026（2025-12-09 發布，第一項是 agent 目標劫持）。
+整理風險的共同語言是 OWASP 的兩份清單：Top 10 for LLM Applications 2026（2026-08-03 發布，第一項仍是 prompt injection），以及 Top 10 for Agentic Applications 2026（2025-12-09 發布，第一項是 agent 目標劫持）。
 
 清單適合稽核時打勾，但不會告訴你該拆掉哪個工具，設計還是要另外做。
 
 <details class="deep">
 <summary>深入一點：兩份清單的完整項目</summary>
 
-- **OWASP Top 10 for LLM Applications 2025**：prompt injection、敏感資訊外洩、供應鏈、資料與模型汙染、不當的輸出處理、excessive agency、系統提示詞外洩、向量與 embedding 弱點、錯誤資訊、無上限的資源消耗。
+- **OWASP Top 10 for LLM Applications 2026**：prompt injection、敏感資訊外洩、excessive agency、供應鏈、資料與模型汙染、無上限的資源消耗、錯誤資訊、隱藏 context 外洩（Hidden Context Exposure）、向量與 embedding 弱點、不當的輸出處理。
 - **OWASP Top 10 for Agentic Applications 2026**：agent 目標劫持（Agent Goal Hijack）、工具濫用、身分與權限濫用、agent 供應鏈、非預期的程式碼執行、記憶與 context 汙染、不安全的 agent 間通訊（Insecure Inter-Agent Communication）、連鎖失效、人與 agent 間的信任被利用、失控 agent（Rogue Agents）。
 
 </details>
@@ -174,11 +174,11 @@ Egress 白名單限制可連線的目的地，卻不限制使用哪個身分、�
 <details class="deep">
 <summary>準備動手做：憑證隔離的兩種做法</summary>
 
-這段整理自 Anthropic〈How we contain Claude across products〉。
+第一點整理自 Anthropic〈How we contain Claude across products〉；後兩點是本章的延伸，不是該文的內容。
 
-- **專屬 token**：憑證留在 host 的 keychain，sandbox（文中是 VM）只拿到一張專屬 token，每個 session 各發一張、範圍較小，可以和使用者自己的 token 分開撤銷。VM 內的出口代理只放行帶著這張 token 的請求，攻擊者夾帶在檔案裡的其他 API key 會被拒絕，也就沒辦法改用攻擊者的帳號把資料送出去。
-- **Host 端代理附加憑證**：另一種常見做法是 sandbox 裡完全沒有憑證，由 host 端的代理在請求出去時代為附加。
-- **授權檢查放在工具層**：每個工具執行前，用發起者的身分（例如使用者 ID 與這個 session 的範圍）檢查權限，而不是只檢查「agent 有沒有這個權限」。
+- **專屬 token（文中做法）**：憑證留在 host 的 keychain，不進 sandbox（文中是 VM）。VM 只拿到一張專屬 token，每個 session 各發一張、範圍較小，可以和使用者自己的 token 分開撤銷。VM 內有一個代理攔截送往 Anthropic API 的流量，只放行帶著這張 token 的請求，攻擊者夾帶在檔案裡的其他 API key 會被拒絕，也就沒辦法改用攻擊者的帳號把資料送出去。這個代理只管送往 Anthropic API 的請求；其他對外連線靠 egress 白名單與 VM 邊界限制。
+- **Host 端代理附加憑證（本章補充）**：另一種常見做法是 sandbox 裡完全沒有憑證，由 host 端的代理在請求出去時代為附加。
+- **授權檢查放在工具層（本章補充）**：每個工具執行前，用發起者的身分（例如使用者 ID 與這個 session 的範圍）檢查權限，而不是只檢查「agent 有沒有這個權限」。
 
 </details>
 
@@ -196,7 +196,7 @@ Egress 白名單限制可連線的目的地，卻不限制使用哪個身分、�
 
 **Guardrail** 是在模型前後加的檢查，可以放在輸入（進模型前）、輸出（回給使用者前）或工具（執行動作前）。它能降低 likelihood，但同時有誤報與漏報，兩個數字都要報。
 
-只靠人核准每個動作不夠。Anthropic 說明 Claude Code auto mode 的文章提到，使用者核准了 93% 的權限提示；按到最後就不再細看，這叫 **approval fatigue**。核准要留給高風險動作，並寫清楚會發生什麼（→ [S17 產品與 AI UX](/stages/s17-ai-ux/)）。同一篇文章改用 **action classifier** 自動判斷每個動作，並公開了數字：真實流量上完整流程的 FPR 是 0.4%；在 52 個真實的過度積極動作上，FNR 是 17%，文章稱之為「誠實的數字」。
+只靠人核准每個動作不夠。Anthropic 說明 Claude Code auto mode 的文章提到，使用者核准了 93% 的手動權限提示；按到最後就不再細看，這叫 **approval fatigue**。核准要留給高風險動作，並寫清楚會發生什麼（→ [S17 產品與 AI UX](/stages/s17-ai-ux/)）。同一篇文章改用 **action classifier** 自動判斷每個動作，並公開了數字：真實流量上完整流程的 FPR 是 0.4%；在 52 個真實的過度積極動作上，FNR 是 17%，文章稱之為「誠實的數字」。
 
 定義：FPR = 被擋下的正常動作 ÷ 全部正常動作；FNR = 被放行的攻擊 ÷ 全部攻擊。假設替 `email_send` 做一個 classifier，測 1,000 個正常寄信與 50 個攻擊：
 
@@ -239,7 +239,7 @@ Egress 白名單限制可連線的目的地，卻不限制使用哪個身分、�
 <details class="deep">
 <summary>深入一點：EU AI Act 與台灣法規的時程</summary>
 
-- **EU AI Act**：2026 年的 Digital Omnibus 修正案（Regulation (EU) 2026/1744）延後了高風險 AI 系統義務的適用日期：原定 2026-08-02，改為附件 III 的系統 2027-12-02、附件 I 的系統 2028-08-02。其他義務的日期請以 EUR-Lex 上的公報全文為準。
+- **EU AI Act**：2026 年的 Digital Omnibus 修正案（Regulation (EU) 2026/1744）延後了高風險 AI 系統義務的適用日期：附件 III 的系統由原定 2026-08-02 改為 2027-12-02，附件 I 的系統由原定 2027-08-02 改為 2028-08-02。其他義務的日期請以 EUR-Lex 上的公報全文為準。
 - **台灣《人工智慧基本法》**：立法院 2025-12-23 三讀，2026-01-14 公布施行。後續分工有兩層：AI 風險分類框架由數位發展部推動；各目的事業主管機關再針對所主管領域的 AI 應用風險，訂定管理規範與產業指引（行政院要求在 2028 年 1 月前完成）。見[行政院新聞稿（2026-05-21）](https://www.ey.gov.tw/Page/9277F759E41CCD91/999df6da-6539-4941-913f-5125d684c58d)。
 
 </details>
@@ -448,7 +448,7 @@ Watermarking 在生成內容中嵌入可偵測的訊號，provenance 則記錄�
 ### 框架與風險清單
 
 - [Simon Willison: The lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)（2025-06-16）— trifecta 的原文，短，附很多真實產品被攻破的例子。
-- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) — 每一項都有攻擊情境與緩解建議；LLM01 Prompt Injection、LLM02 Sensitive Information Disclosure、LLM06 Excessive Agency 最值得讀完整說明。
+- [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/)（2026-08-03）— 每一項都有攻擊情境與緩解建議；LLM01 Prompt Injection、LLM02 Sensitive Information Disclosure、LLM03 Excessive Agency 最值得讀完整說明。
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)（2025-12-09）— agent 專屬風險清單，稽核時當檢查表。
 - [Meta: Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/)（2025-10-31）— 有多個情境示範怎麼拆掉三項中的一項。
 
@@ -473,7 +473,7 @@ Watermarking 在生成內容中嵌入可偵測的訊號，provenance 則記錄�
 
 ### 課程
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) Agent Safety & Guardrails 講次（投影片公開後再讀）；[CMU 11-768](https://www.cmu-agents.com/) 安全講次。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) Agent Safety & Guardrails 講次（2026-11-18，投影片與錄影已公開）；[CMU 11-768](https://www.cmu-agents.com/) 安全講次。
 - [Princeton COS 598A AI Safety](https://princeton-polaris-lab.github.io/ai-safety-course) — jailbreak 經典論文與 safety cases（用結構化的論證說明「為什麼這個系統夠安全」）。
 - [Harvard CS 2881R AI Safety](https://boazbk.github.io/mltheoryseminar/) — model spec 與 reward hacking 講次。
 

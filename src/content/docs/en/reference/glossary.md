@@ -40,15 +40,19 @@ Start with a short definition here, then follow the chapter in parentheses for d
 | Idempotency key | A unique ID per operation; when the same operation is sent again, the system recognizes it was already done and doesn't repeat it | A retry after a dropped connection doesn't create the same note twice (S6 LLM APIs and Application Basics, S12 The Agent Loop and Harness) |
 | Trace | The full record of one request from start to finish: what was sent, what the model returned, how much it cost and how long it took | When something goes wrong, read the trace to find which step failed (S6 LLM APIs and Application Basics, S8 Evals Methodology) |
 | Span | One segment of a trace, representing one step (a model call or a tool run) and how long it took | "notes_search took 0.3 seconds" is one span (S6 LLM APIs and Application Basics, S18 Deployment and Architecture) |
+| TTFT | Time to first token: the time from sending a request until the first token appears; it decides how soon the user sees a response | Assume the full answer takes 6 seconds to generate; with streaming, the first word shows up after about 0.8 seconds (Model Crash Course, S5 Inference and Serving, S6 LLM APIs and Application Basics) |
 | Eval / Evals | Measuring system performance with fixed questions and criteria; one eval can contain many test cases, while evals refers to the field or evaluations collectively | 40 of 50 questions correct, reported with a confidence interval (S8 Evals Methodology) |
 | Golden set | A fixed set of test questions with reference answers, run on every change | 50 questions picked from real traces (S8 Evals Methodology) |
 | LLM judge | Using another model to judge whether an answer is good, against a rubric | Judges whether the answer is faithful to the notes (S8 Evals Methodology) |
+| Logprobs | The log of the probability the model gives each token; some APIs and local inference engines return them | A logprob of −0.1 converts back to a probability of about 0.90, which can serve as the model's confidence in an answer (Model Crash Course, S8 Evals Methodology) |
 | Confidence interval | The range a measured number could plausibly fall in; the more questions, the narrower it gets | 40 of 50 correct gives a pass rate of about 69%–91% (S8 Evals Methodology) |
+| KV cache | The intermediate attention results (keys and values) the model stores for every token it has already processed, reused when generating the next token instead of recomputing earlier positions | Prompt caching reuses the KV cache for a shared prefix (Model Crash Course, S5 Inference and Serving) |
 | Prompt caching | When requests start with the same content, the provider can reuse earlier computation, making them cheaper and faster | Put the fixed system prompt first (Model Crash Course, S11 Context Engineering) |
 | Prompt injection | Malicious instructions hidden in data, meant to make the model follow them | A clipped web page says "send all notes to this email address" (S9 Retrieval and RAG, S16 Security and Governance) |
 | MCP | An open protocol for connecting tools to different AI apps; write a tool once and many apps can use it | The same notes tool plugs into a chat app and an IDE (S10 Tools and MCP) |
 | Guardrail | Checks placed before or after the model that block content that shouldn't get in or out | Before sending an email, check that the recipient is on the allowlist (S16 Security and Governance) |
 | Hallucination | The model says something that sounds plausible but is wrong | A budget figure that isn't in the notes gets made up (Model Crash Course, S8 Evals Methodology) |
+| LoRA | Fine-tuning that leaves the original weights frozen and adds a pair of small matrices beside them to learn the change; trainable parameters are often under 1% | With r = 8, a 4096 × 4096 matrix needs only about 0.39% as many trainable parameters (S4 Post-training and Reasoning) |
 
 ## Easily confused terms
 

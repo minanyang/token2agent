@@ -2,7 +2,7 @@
 title: S19 Real Agent Systems and the Capstone
 head:
   - tag: title
-    content: Taking Apart Coding Agents and Deep Research (S19) | Token2Agent
+    content: Coding Agents, Deep Research, Always-on Agents and the Capstone (S19) | Token2Agent
 description: Take apart the design of three kinds of real agent systems (coding agents, deep research and always-on personal agents), then turn your own project into an always-on agent that is shippable, evaluable and defensible for the capstone.
 sidebar:
   order: 19
@@ -10,7 +10,7 @@ sidebar:
 ---
 
 :::note[This chapter]
-**Prerequisites**: the lecture assumes the agent loop (← [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/)); the core exercise also needs repeated-trial and pass^k concepts from [S8 Evals Methodology](/en/stages/s08-evals/), basic Git and automated testing skills, and the ability to read Python if you choose mini-SWE-agent. It does not require the system project; the capstone requires finishing [system project](/en/projects/system-thread/) steps A6–A18
+**Prerequisites**: the lecture assumes the agent loop (← [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/)). The core exercise also needs repeated-trial and pass^k concepts from [S8 Evals Methodology](/en/stages/s08-evals/), plus basic Git and automated testing skills; if you choose mini-SWE-agent, you also need to read Python. The core exercise does not require the system project; the capstone requires finishing [system project](/en/projects/system-thread/) steps A6–A18
 
 **Next**: the end of the route; afterward, go back to [S0 AI Systems Overview](/en/stages/s00-big-picture/) and pick a layer to go deeper on
 :::
@@ -143,13 +143,13 @@ The 4× and 15× multipliers both use regular chat as the baseline. Compare mult
 
 An always-on agent doesn't wait for the user to open a web page before it works. It runs in the background and interacts through channels the user already uses. There's no new magic: it just adds new "trigger sources" in front of the loop, and that amplifies the hard problems from earlier chapters.
 
-Taking the open-source OpenClaw as an example, these systems usually have a few components:
+Taking the open-source OpenClaw as an example, these systems usually have a few components (the names below are this chapter's generic terms; products name them differently):
 
 - **Gateway**: a long-running process that connects the various messaging channels to the agent and manages sessions and routing.
 - **Channels**: where users reach the agent, such as a chat app, email, webhooks or desktop notifications. Each channel is a new input source, and potentially a new source of untrusted input (← [S16 Security and Governance](/en/stages/s16-security/)).
 - **Cron**: scheduled jobs that fire at exact times, such as an 8 a.m. daily summary.
-- **Heartbeat**: wakes the agent periodically so it can check whether anything needs handling; if not, it quietly exits.
-- **Goal loop**: give the agent a goal and let it keep working across many turns until an evaluator judges the goal met, the budget runs out, or a human needs to step in (← stop conditions in [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/)).
+- **Heartbeat**: wakes the agent periodically so it can check whether anything needs handling; if not, it quietly exits. OpenClaw now runs these periodic checks as ordinary scheduled jobs (see "Going deeper" below).
+- **Goal loop**: give the agent a goal and let it keep working across many turns until an evaluator judges the goal met, the budget runs out, or a human needs to step in (← stop conditions in [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/)). "Goal loop" is this chapter's term; OpenClaw's matching feature is called a goal (an objective attached to a session, managed with `/goal`).
 
 On the six-part map: cron and heartbeat are new trigger sources for the loop, channels change the security part, and the goal loop is a loop with stop conditions and a budget added. In the notes assistant: every morning it organizes the previous day's new notes and emails a summary (cron); every 30 minutes it checks whether any note mentions something coming due, and only sends a reminder if so (heartbeat); Sam says in a chat app, "Turn this month's reading notes into an outline," and the agent works across many turns until it's done (goal loop).
 
@@ -166,7 +166,7 @@ Each heartbeat is a full agent turn and incurs a model-call cost even if it does
 <details class="deep">
 <summary>Going deeper: the split between heartbeat and cron is still shifting</summary>
 
-- Products split heartbeat and cron differently, and they're still adjusting. OpenClaw's docs show it migrating heartbeats into ordinary scheduled jobs. When designing your own system, the names don't matter. What matters is distinguishing two kinds of triggers, "do a fixed thing at a fixed time" and "check periodically whether there's anything to do," and giving each its own budget.
+- Products split heartbeat and cron differently, and they're still adjusting. OpenClaw has folded heartbeats into ordinary scheduled jobs (automations): `openclaw doctor --fix` converts old heartbeat configuration into editable jobs (OpenClaw docs checked 2026-12-08). When designing your own system, the names don't matter. What matters is distinguishing two kinds of triggers, "do a fixed thing at a fixed time" and "check periodically whether there's anything to do," and giving each its own budget.
 - A goal loop needs at least three stop conditions: an evaluator judges the goal met; the budget (steps, tokens, money) runs out; consecutive failures hit a threshold and it escalates to a human (← S12 The Agent Loop and Harness). With only the first, a broken run keeps burning money.
 - In the background, nobody is in front of the screen to approve actions, so high-risk actions should be "queued for approval, confirmed next time the user is online" rather than automatically allowed (← permission modes in S12 The Agent Loop and Harness, S16 Security and Governance).
 
@@ -416,7 +416,7 @@ The lecture already covers what this chapter needs. The material below is for re
 ### Courses
 
 - [Stanford CS146S The Modern Software Developer](https://themodernsoftware.dev/) — a full course on working with coding agents.
-- [Stanford CS 329Z](https://cs329z.stanford.edu/), the Coding & Software Agents and Proactive Agents sessions (read once the slides are public).
+- [Stanford CS 329Z](https://cs329z.stanford.edu/), L18 Coding & Software Agents (Nov 30) and L19 Proactive Agents (Dec 2); slides and video for both are posted. Numbers follow the course's slide files.
 
 ### After the route
 

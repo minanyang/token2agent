@@ -11,7 +11,7 @@ sidebar:
 ---
 
 :::note[这一章]
-**前置**：[S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/)（学完后可以提早做本章必做题，但要先读本章的工具状态、核准与取消机制；另需基本后端与测试能力，选网页版本时需前端基础）；进阶题会用到 [S8 Evals 方法论](/zh-cn/stages/s08-evals/)、[S13 Memory 与个性化](/zh-cn/stages/s13-memory/)、[S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/)、[S16 安全与治理](/zh-cn/stages/s16-security/)的成果；讲义会引用后两章的几个例子，未读可略过
+**前置**：[S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/)。学完 S6 就可以提早做本章必做题，但要先读本章的工具状态、核准与取消机制；必做题另需基本后端与测试能力，选网页版本时还需要前端基础。进阶题会用到 [S8 Evals 方法论](/zh-cn/stages/s08-evals/)、[S13 Memory 与个性化](/zh-cn/stages/s13-memory/)、[S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/)、[S16 安全与治理](/zh-cn/stages/s16-security/)的成果。讲义会引用 S14 与 S16 的几个例子，未读可略过
 
 **衔接**：→ [S18 部署与架构](/zh-cn/stages/s18-deployment/)、[S19 真实 agent 系统与毕业专题](/zh-cn/stages/s19-capstone/)
 :::
@@ -24,7 +24,7 @@ sidebar:
 
 ## 在做什么
 
-S6 LLM API 与应用基本功介绍过流式与取消，这一章接着做出用户能理解、拦下并纠正的聊天界面。S16 安全与治理提到，用户会核准 93% 的权限提示（approval fatigue），因此也要检查确认画面是否真的有用。界面会影响能收集哪些数据、上线后要监控什么，所以排在 S18 部署与架构之前。
+S6 LLM API 与应用基本功介绍过流式与取消，这一章接着做出用户能理解、拦下并纠正的聊天界面。S16 安全与治理引用了 Anthropic 说明 Claude Code auto mode 的文章：Claude Code 用户会核准 93% 的手动权限提示（approval fatigue）。因此也要检查确认画面是否真的有用。界面会影响能收集哪些数据、上线后要监控什么，所以排在 S18 部署与架构之前。
 
 ## 学完能
 
@@ -233,7 +233,7 @@ S8 Evals 方法论的 judge 是离线评估用的，线上每一笔回答需要�
 
 **易用性测试**看真实用户操作界面，量的是行为，不是意见。找几位没参与开发的人做具体任务，边做边说出想法（think-aloud）；你只观察，不提示。每个任务记：完成与否、花多久、卡在哪里；修正最严重的问题后重测。
 
-例子：任务「把上周的报税笔记整理后寄给会计师」。第二位用户没完成：确认卡要往下卷才看得到，他以为助理当掉了。把确认卡固定在输入框上方后重测，1.5 分钟完成。
+假设的例子（示意，不是实际测试结果）：任务「把上周的报税笔记整理后寄给会计师」。第二位用户没完成：确认卡要往下卷才看得到，他以为助理当掉了。把确认卡固定在输入框上方后重测，1.5 分钟完成。
 
 直接问「你觉得好用吗？」容易得到客套话。2 位用户足以找出最严重的问题，但要比较改版前后的成功率，还需要更多人（← S8 Evals 方法论）。
 
@@ -437,7 +437,7 @@ AI 产品会改变工作的分工方式。有研究尝试用真实职业任务�
 
 - Chip Huyen《AI Engineering》（付费书）ch1（判断要不要做 AI 应用）、ch10（架构与用户反馈）；[配套 repo](https://github.com/chiphuyen/aie-book) 有摘要。
 - [Stanford CS 224G](https://web.stanford.edu/class/cs224g/) — 创业导向，产品面讲次。
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) Proactive Agents 讲次（幻灯片公开后再读）。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) L19 Proactive Agents（12/2，幻灯片与视频已公开；编号依课程幻灯片文件名）— 主动式个人 agent、何时该主动、何时该等用户。
 
 ### 中文资源
 

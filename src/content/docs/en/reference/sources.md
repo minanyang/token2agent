@@ -1,11 +1,14 @@
 ---
 title: Sources
-description: Every course, book, article and repo this AI/LLM roadmap cites, with what each is for, its slant and its date.
+head:
+  - tag: title
+    content: 'AI/LLM Learning Resources: Courses, Books, Papers and Articles | Token2Agent'
+description: Every course, book, article, paper and repo this AI/LLM roadmap cites, with the chapters it supports, what it's for, its slant, and publication dates for industry articles.
 sidebar:
   order: 1
 ---
 
-The roadmap's courses, books, articles and repos are listed here with their purpose, perspective and date.
+The roadmap's courses, books, articles, papers and repos are listed here, each with the chapters it supports. Courses, books and official docs come with a note on what they're for, industry articles with their publication date, and papers with authors and year; a slant (such as vendor research) is noted where it matters.
 
 - **Recommendation review (2026-11-09)**: course lectures, textbook chapter numbers and assignment topics were checked against original syllabi, tables of contents and assignment descriptions. This does not mean every video was watched, every external assignment completed, or examples run on every hardware setup. External resources are optional; choose the sections relevant to your goal and follow their own prerequisites.
 - **Maintenance**: this field moves fast, so the list is checked once a quarter. If a link is broken or the content is out of date, please report it or open a PR
@@ -18,7 +21,7 @@ The roadmap's courses, books, articles and repos are listed here with their purp
 
 | Course | What it's for | Chapters |
 |---|---|---|
-| [Stanford CS 329Z Engineering AI Agents](https://cs329z.stanford.edu/) (Fall 2026) | Covers agent components, optimization, evaluation and safety, with readings on the syllabus. Slides appear as the course runs (checked 2026-11-09: available through the Nov 4 evaluation lecture); recordings are Stanford-internal only | [S0 AI Systems Overview](/en/stages/s00-big-picture/), [S9 Retrieval and RAG](/en/stages/s09-rag/) to [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/) |
+| [Stanford CS 329Z Engineering AI Agents](https://cs329z.stanford.edu/) (Fall 2026) | Covers agent components, optimization, evaluation and safety, with readings on the syllabus. Checked 2026-12-08: slides are public through the Dec 2 lecture, and the schedule links most lectures to Stanford Online recordings on YouTube | [S0 AI Systems Overview](/en/stages/s00-big-picture/), [S9 Retrieval and RAG](/en/stages/s09-rag/) to [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/) |
 | [CMU 11-768 AI Agents](https://www.cmu-agents.com/) (Neubig, Fried, Fall 2026) | Assignments go harness → evals → training, the closest match to this roadmap | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) to [S16 Security and Governance](/en/stages/s16-security/) |
 | [Stanford CS336 Language Modeling from Scratch](https://cs336.stanford.edu/) | Spring 2026: implements language models, training and inference systems from scratch; assumes Python, PyTorch, linear algebra and probability | [S2 Transformers and Decoding](/en/stages/s02-transformer/) to [S5 Inference and Serving](/en/stages/s05-inference/) |
 | [Stanford CS224N](https://web.stanford.edu/class/cs224n/) (Winter 2026) | The classic introduction from NLP to LLMs; assignment 4 is LLM evaluation | [S1 Neural Network Basics](/en/stages/s01-neural-networks/) to [S4 Post-training and Reasoning](/en/stages/s04-post-training/), [S8 Evals Methodology](/en/stages/s08-evals/) |
@@ -91,7 +94,7 @@ The roadmap's courses, books, articles and repos are listed here with their purp
 | [Eval awareness in Claude Opus 4.6's BrowseComp performance](https://www.anthropic.com/research/eval-awareness-browsecomp) | 2026-03-06 | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/), [S15 Multi-agent Systems](/en/stages/s15-multi-agent/) |
 | [Harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) | 2026-03-24 | [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/) |
 | [How we built Claude Code auto mode](https://www.anthropic.com/research/claude-code-auto-mode) | 2026-03-25 | [S16 Security and Governance](/en/stages/s16-security/) |
-| [Scaling Managed Agents with stable interfaces](https://www.anthropic.com/research/managed-agents) | 2026-04-08 | [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
+| [Scaling Managed Agents: Decoupling the brain from the hands](https://www.anthropic.com/research/managed-agents) (browser tab title: Scaling Managed Agents with stable interfaces) | 2026-04-08 | [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | [An update on Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem) | 2026-04-23 | [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | [How we contain Claude across products](https://www.anthropic.com/research/how-we-contain-claude) | 2026-05-25 | [S16 Security and Governance](/en/stages/s16-security/) |
 | [The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) | 2026-11-06 | [S13 Memory and Personalization](/en/stages/s13-memory/) |
@@ -151,7 +154,7 @@ The roadmap's courses, books, articles and repos are listed here with their purp
 
 | Source | Chapters |
 |---|---|
-| [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) | [S16 Security and Governance](/en/stages/s16-security/) |
+| [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) (2026-08-03; replaces the 2025 edition) | [S16 Security and Governance](/en/stages/s16-security/) |
 | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | [S16 Security and Governance](/en/stages/s16-security/) |
 | [CVE-2025-32711 (EchoLeak)](https://www.cve.org/CVERecord?id=CVE-2025-32711) | [S16 Security and Governance](/en/stages/s16-security/) |
 | [EU AI Act (Regulation (EU) 2024/1689)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) (2024-06-13) | [S16 Security and Governance](/en/stages/s16-security/) |
@@ -314,7 +317,7 @@ API docs, SDKs, libraries, model cards, datasets, and local inference and evalua
 | [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events) | The SSE format itself | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
 | [AWS Builder Center: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) | Engineering practice for retries and backoff | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
 | [Stripe: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency) | Designing idempotency keys | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
-| [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) | draft-08, not yet an RFC | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
+| [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) | draft-09 (2026-11-21), not yet an RFC | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
 
 ## Papers
 
@@ -338,7 +341,7 @@ Every paper cited in the chapters' Further reading is listed here.
 | Welleck et al. 2024, [From Decoding to Meta-Generation](https://arxiv.org/abs/2406.16838) | [S2 Transformers and Decoding](/en/stages/s02-transformer/), [S5 Inference and Serving](/en/stages/s05-inference/) |
 | Shankar et al. 2024, [Who Validates the Validators?](https://arxiv.org/abs/2404.12272) | [S8 Evals Methodology](/en/stages/s08-evals/) |
 | Cemri et al. 2025, [Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657) | [S15 Multi-agent Systems](/en/stages/s15-multi-agent/) |
-| Kwa et al. 2025, [Measuring AI Ability to Complete Long Tasks](https://arxiv.org/abs/2503.14499) (METR time horizon) | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) |
+| Kwa et al. 2025, [Measuring AI Ability to Complete Long Software Tasks](https://arxiv.org/abs/2503.14499) (METR time horizon) | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) |
 | Opsahl-Ong et al. 2024, [MIPROv2](https://arxiv.org/abs/2406.11695) | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) |
 | Agrawal et al. 2025, [GEPA](https://arxiv.org/abs/2507.19457) | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) |
 | Beurer-Kellner et al. 2025, [Design Patterns for Securing LLM Agents against Prompt Injections](https://arxiv.org/abs/2506.08837) | [S16 Security and Governance](/en/stages/s16-security/) |
@@ -413,7 +416,6 @@ Every paper cited in the chapters' Further reading is listed here.
 | [iThome 2025: Hands-on LLMOps in 30 Days: From RAG to Observability and Deployment](https://ithelp.ithome.com.tw/users/20120069/ironman/8557) *(in Chinese)* | LLMOps, observability, deployment | [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | [iThome 2025: AI App Development for Frontend Engineers: 30 Days from Prompt to Production](https://ithelp.ithome.com.tw/users/20129072/ironman/8834) *(in Chinese)* | AI apps from a frontend perspective | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/), [S17 Product and AI UX](/en/stages/s17-ai-ux/) |
 | [iThome 2026: What to Think Through Before Shipping an AI Agent: 30 Days on Harness Design Tradeoffs](https://ithelp.ithome.com.tw/users/20150750/ironman/9868) *(in Chinese)* | Harness design tradeoffs; Day 1 published 2026-09-15 | [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/) |
-| [iThome 2026: Day 4, What Is Context Engineering](https://ithelp.ithome.com.tw/articles/10404121) *(in Chinese)* | An introduction to context engineering; a single article, 2026-08-23 | [S11 Context Engineering](/en/stages/s11-context-engineering/) |
 
 The iThome series are 30-day posts by practitioners, with varying quality. Those listed above won awards or closely match the topic. Use them alongside a primary resource.
 
@@ -427,7 +429,7 @@ The iThome series are 30-day posts by practitioners, with varying quality. Those
 | [ZJU-LLMs/Foundations-of-LLMs](https://github.com/ZJU-LLMs/Foundations-of-LLMs) *(in Chinese)* | Zhejiang University's *Foundations of LLMs*; has a chapter on model editing | [S4 Post-training and Reasoning](/en/stages/s04-post-training/), [S7 Prompts, Structured Output and Workflows](/en/stages/s07-prompting/), [S9 Retrieval and RAG](/en/stages/s09-rag/) |
 | [Lordog/dive-into-llms](https://github.com/Lordog/dive-into-llms) *(in Chinese)* | Shanghai Jiao Tong University's *Dive into LLMs*; many security labs | [S4 Post-training and Reasoning](/en/stages/s04-post-training/), [S16 Security and Governance](/en/stages/s16-security/) |
 | [datawhalechina/tiny-universe](https://github.com/datawhalechina/tiny-universe) *(in Chinese)* | Minimal implementations: TinyTransformer / TinyEval / TinyRAG / TinyAgent | [S2 Transformers and Decoding](/en/stages/s02-transformer/), [S8 Evals Methodology](/en/stages/s08-evals/), [S9 Retrieval and RAG](/en/stages/s09-rag/), [S12 The Agent Loop and Harness](/en/stages/s12-agent-harness/) |
-| [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) *(in Chinese)* | A course made with the SGLang team: write your own inference server. Part three of the course is not finished yet | [S5 Inference and Serving](/en/stages/s05-inference/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
+| [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) *(in English and Chinese)* | A course made with the SGLang team: write your own inference server. Checked 2026-12-08: the README marks Parts 0 through IV complete; the companion videos are still being published | [S5 Inference and Serving](/en/stages/s05-inference/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | [datawhalechina/all-in-rag](https://github.com/datawhalechina/all-in-rag) *(in Chinese)* | The best Chinese material for S9 Retrieval and RAG; leans on Milvus | [S9 Retrieval and RAG](/en/stages/s09-rag/) |
 | [datawhalechina/hello-agents](https://github.com/datawhalechina/hello-agents) *(in Chinese)* | Complete material for building agents from scratch; deep on context engineering, memory and agentic RL. Leans toward the Chinese tech stack | [S11 Context Engineering](/en/stages/s11-context-engineering/) to [S15 Multi-agent Systems](/en/stages/s15-multi-agent/) |
 | [datawhalechina/agentic-rl-lab](https://github.com/datawhalechina/agentic-rl-lab) *(in Chinese)* | Runnable reproductions of GRPO variants, Search-R1 and ReTool | [S14 Agent Evals, Data and Optimization](/en/stages/s14-agent-evals/) |
@@ -437,4 +439,4 @@ The iThome series are 30-day posts by practitioners, with varying quality. Those
 | [d2l-zh: Dive into Deep Learning](https://github.com/d2l-ai/d2l-zh) *(in Chinese)* | Deep learning basics; not updated since 2024 | [S1 Neural Network Basics](/en/stages/s01-neural-networks/) to [S2 Transformers and Decoding](/en/stages/s02-transformer/) |
 | [youngyangyang04/llm-master](https://github.com/youngyangyang04/llm-master) *(in Chinese)* | A full-stack LLM learning path; its engineering acceptance criteria are a useful reference. Includes links to a paid bootcamp and top-up services; heavily job-hunting oriented | [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | [datawhalechina/self-llm](https://github.com/datawhalechina/self-llm) *(in Chinese)* | Fine-tuning and deployment recipes for many models | [S4 Post-training and Reasoning](/en/stages/s04-post-training/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
-| [datawhalechina/llm-cookbook](https://github.com/datawhalechina/llm-cookbook) *(in Chinese)* | Chinese version of Andrew Ng's short courses; "Building Systems with the ChatGPT API" works as an API warm-up. Not updated since 2025-06 | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |
+| [datawhalechina/llm-cookbook](https://github.com/datawhalechina/llm-cookbook) *(in Chinese)* | Chinese version of Andrew Ng's short courses; "Building Systems with the ChatGPT API" works as an API warm-up. The main content dates from 2025-06; a 2026-12-07 commit fixed the optional ReAct notebook | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) |

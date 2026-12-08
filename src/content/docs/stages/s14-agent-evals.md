@@ -430,7 +430,7 @@ agent 共 4 次呼叫，其中 `grep`、`write_file` 在參考軌跡裡，precis
 - [Anthropic: Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)（2026-01-09）— task / trial / grader / transcript / outcome 的定義、pass@k vs pass^k、隔離與平衡、「讀 transcript」，附更多實際案例。
 - [Anthropic: Infrastructure noise in agentic coding evals](https://www.anthropic.com/research/infrastructure-noise)（2026-02-05）— 資源設定如何改變分數的完整實驗，以及報告方式。
 - [Anthropic: Eval awareness in Claude Opus 4.6's BrowseComp performance](https://www.anthropic.com/research/eval-awareness-browsecomp)（2026-03-06）— 模型認出 benchmark 並去找答案的實際紀錄。
-- [OpenAI: Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)（2026-02-23）— benchmark 退場的理由。只透過搜尋結果與轉述確認內容，頁面擋自動擷取。
+- [OpenAI: Why we no longer evaluate SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)（2026-02-23）— benchmark 退場的理由。
 - [Hamel Husain: AI Evals: Everything You Need to Know](https://hamel.dev/blog/posts/evals-faq/)（2026-09）— 讀 agentic workflows 與 multi-step workflows 兩題，以及抽樣方法表。
 - [Kaggle: Agent Quality](https://www.kaggle.com/whitepaper-agent-quality)（2025-11）— 四支柱、outside-in、軌跡評估、agent-as-a-judge、可觀測性的完整版。偏 Google 生態。
 - [Kaggle: Agents Companion](https://www.kaggle.com/whitepaper-agent-companion) — agent 評估與 agent ops。
@@ -449,7 +449,7 @@ agent 共 4 次呼叫，其中 `grep`、`write_file` 在參考軌跡裡，precis
 
 ### 課程與概覽
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L9（最佳化）、L10（Terminal-Bench）、L11–L12（agent 資料）、L13（評估與 benchmark 設計）、L15（judge 與評估基礎設施）、L16（SWE-bench）；L15、L16 的投影片公開後再讀。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L9（最佳化）、L10（Terminal-Bench）、L11–L12（agent 資料）、L13（評估與 benchmark 設計）、L15（judge 與評估基礎設施）、11/16 SWE-bench 客座講次（只有影片，沒有投影片）。L 編號依課程投影片檔名（課程頁本身只標週次）。
 - [CMU 11-768 AI Agents](https://www.cmu-agents.com/) — 2026 秋季第 2 份作業是資料視覺化 agent 的評估，可對照本章的 grader 與軌跡分析。第 3 份作業是 REINFORCE / GRPO 訓練，屬模型訓練的額外選讀，需 Python、強化學習基礎與 GPU 訓練後端；不是完成本章或 A14 的前置。
 - [Stanford CS329A Self-Improving AI Agents](https://cs329a.stanford.edu/) — verifier、test-time compute、self-improvement。
 - [Berkeley Advanced LLM Agents Sp25](https://rdi.berkeley.edu/adv-llm-agents/sp25) — 講座系列，錄影公開；只核對過講題與讀物清單。

@@ -2,7 +2,7 @@
 title: S7 Prompt、structured output 與 workflows
 head:
   - tag: title
-    content: Prompt engineering 教學與 structured output（S7）｜Token2Agent
+    content: Prompt engineering、結構化輸出與 workflow 教學（S7）｜Token2Agent
 description: Prompt engineering 實作：寫好系統提示詞與 few-shot 範例，用 JSON schema 拿到穩定的 structured output，看懂 function calling，再用固定的 workflow 組出可靠的功能。
 sidebar:
   order: 7
@@ -46,7 +46,7 @@ sidebar:
 
 不寫程式的讀者可以略過 Python／TypeScript 程式碼；prompt、筆記與 JSON 範例請照常讀。
 
-這四步的順序由程式決定，模型只負責每一步的內容，因此屬於 workflow（← [S0 AI 系統概觀](/stages/s00-big-picture/)）。下面會分別說明。小林的標籤詞表固定為 5 個：設計、行銷、預算、讀書心得、專案A。之後各章提到筆記標籤，都沿用這一組。本章使用以下這則 10/14 設計團隊會議筆記，今天是 2026-11-07：
+這四步的順序由程式決定，模型只負責每一步的內容，因此屬於 workflow（← [S0 AI 系統概觀](/stages/s00-big-picture/)）。下面會分別說明。小林的標籤詞表固定為 5 個：設計、行銷、預算、讀書心得、專案 A。之後各章提到筆記標籤，都沿用這一組。本章使用以下這則 10/14 設計團隊會議筆記，今天是 2026-11-07：
 
 ```text
 10/14 設計團隊開會，小林、Amy、Ben 出席。Q4 改版預算上限 48 萬，小林負責追蹤。下次 10/28 再開。
@@ -78,7 +78,7 @@ Prompt 寫得清楚，模型才知道任務、限制和輸出長什麼樣子；�
 
 ```text
 <today>2026-11-07</today>
-<tag_list>設計, 行銷, 預算, 讀書心得, 專案A</tag_list>
+<tag_list>設計, 行銷, 預算, 讀書心得, 專案 A</tag_list>
 <note>10/14 設計團隊開會，小林、Amy、Ben 出席。Q4 改版預算上限 48 萬，小林負責追蹤。下次 10/28 再開。</note>
 只輸出 JSON。
 ```
@@ -127,7 +127,7 @@ Sclar et al. 2023 在 few-shot 設定下，用 LLaMA-2-13B 測到同一任務只
   "type": "object",
   "properties": {
     "type":    { "enum": ["會議", "讀書", "待辦", "其他"] },
-    "tags":    { "type": "array", "items": { "enum": ["設計", "行銷", "預算", "讀書心得", "專案A"] },
+    "tags":    { "type": "array", "items": { "enum": ["設計", "行銷", "預算", "讀書心得", "專案 A"] },
                  "maxItems": 3 },
     "date":    { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "todos":   { "type": "array", "items": { "type": "string" } },
@@ -241,7 +241,7 @@ prompts/
 | Orchestrator-workers | 一個模型動態拆解任務、分派給 worker，再彙整 | 無法事先知道要拆成幾個子任務 | 「把這個月的讀書筆記整理成大綱」：事先不知道有幾篇、要分幾組 |
 | Evaluator-optimizer | 一個模型產生，另一個模型依標準評估並給回饋，循環到通過 | 有明確評估標準，而且迭代確實會變好 | 寫週報摘要，評估「每點都有對應筆記、不超過 200 字」，不過就改寫 |
 
-**追一次 routing。** 使用者輸入「把昨天的會議筆記都加上專案A 標籤」：
+**追一次 routing。** 使用者輸入「把昨天的會議筆記都加上專案 A 標籤」：
 
 1. 分類 prompt（`route_request` v2）用 structured output 回傳 `{ "route": "整理標籤" }`，`route` 的 schema 是只有三個值的 `enum`，所以不可能出現第四種答案。
 2. 程式依 `route` 選擇 `retag_notes` 的 prompt，交給它處理。

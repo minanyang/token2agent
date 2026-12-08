@@ -256,6 +256,8 @@ Two API features are inference-level mechanisms underneath: prompt caching is cr
 
 The cache only matches identical prefixes: change one character at the beginning (for example, putting the current time at the very top of the system prompt) and all the KV cache after it is different, so the whole thing has to be recomputed. The cache also expires after a period without use. How to arrange context to raise the hit rate → [S11 Context Engineering](/en/stages/s11-context-engineering/).
 
+### ★ How do you make output follow a JSON format?
+
 **Constrained decoding.** At each decode step, work out from the JSON schema or grammar "which tokens are allowed right now," set every other token's probability to 0, and choose from the remaining candidates. For example, if the output so far is `{"title": ` and the schema says title is a string, this step can't pick a number or `{`, only a token that can start a string. So as long as generation ends normally, the output follows the grammar. The cost is a bit more computation per step, and it can push the model toward tokens it wouldn't otherwise choose (in practice → [S7 Prompts, Structured Output and Workflows](/en/stages/s07-prompting/)).
 
 Your code must still check for complete JSON. Even with constrained decoding, `max_tokens` can cut off the output, or the model can refuse.
@@ -346,7 +348,7 @@ The first: prefill about 0.64 seconds + decode 200 × 16 ms = 3.2 seconds, about
 - The measurements from this step are used in S18 Deployment and Architecture to compare costs against APIs.
 - If you get stuck:
   - Reread: [KV cache](#-what-does-the-kv-cache-store-and-how-big-is-it), [batching](#-how-do-you-serve-many-users-at-once), [speedups](#-does-speeding-up-change-the-output)
-  - Further: the published KV cache implementation in Part II of zero-to-sglang; for continuous batching and paged KV cache, compare nano-vllm's scheduler and block manager (later zero-to-sglang chapters are still being updated)
+  - Further: the KV cache, continuous batching and paged KV cache chapters in Part II of zero-to-sglang; you can also compare nano-vllm's scheduler and block manager
 
 </section>
 
@@ -414,7 +416,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Code along
 
-- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — in Chinese and English; a course from Datawhale and RadixArk (the company founded by the SGLang team), with some chapters written by SGLang core members. Part I (concepts, no GPU needed) and Part II (write your own mini-sglang) pair best with this chapter; Part III is only partly finished.
+- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — in Chinese and English; a course from Datawhale and RadixArk (the company founded by the SGLang team), with some chapters written by SGLang core members. Part I (concepts, no GPU needed) and Part II (write your own mini-sglang) pair best with this chapter. As of 2026-12-08 the README marks the text chapters of Parts 0–IV as complete; the companion videos are still in progress.
 - The source code of [vLLM](https://github.com/vllm-project/vllm) and SGLang: after nano-vllm, pick one module (the scheduler or the KV cache manager) and compare how a real system handles the details the lecture skips.
 
 ### Original papers and surveys

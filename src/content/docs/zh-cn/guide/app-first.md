@@ -49,7 +49,7 @@ Part I 模型原理（S1–S5）介绍神经网络、Transformer、预训练、�
 | [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/) | reward hacking、蒸馏 router（A14 agent evals 与优化） | [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/) |
 | [S18 部署与架构](/zh-cn/stages/s18-deployment/) | 自架与 API 的成本比较（A18 多用户部署用 M5 迷你推论服务器的实测数字） | [S5 推论与 serving](/zh-cn/stages/s05-inference/)、[模型项目](/zh-cn/projects/model-thread/) |
 
-想补应用相关的原理，可以先挑小节，不必一次读完整个模型章节：走完 S8 Evals 方法论后，读 [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/) 的分词与 decoding 两节，或 S5 推论与 serving 开头的例子与 prefill／decode 一节。走完 [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/)后，可以对照 S4 Post-training 与 reasoning 的[奖励漏洞](/zh-cn/stages/s04-post-training/#-为什么会钻奖励漏洞)与[蒸馏](/zh-cn/stages/s04-post-training/#-小模型怎么向大模型学)两节；想读懂完整的训练机制与推导，再依 S1–S4 的前置顺序读。数学工具（softmax、标准误、bootstrap 等）见[数学补给](/zh-cn/guide/math-refresher/)。
+想补应用相关的原理，可以先挑小节，不必一次读完整个模型章节：走完 S8 Evals 方法论后，读 [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/) 的分词与 decoding 两节，或 S5 推论与 serving 开头的例子与 prefill / decode 一节。走完 [S14 Agent evals、数据与优化](/zh-cn/stages/s14-agent-evals/)后，可以对照 S4 Post-training 与 reasoning 的[奖励漏洞](/zh-cn/stages/s04-post-training/#-为什么会钻奖励漏洞)与[蒸馏](/zh-cn/stages/s04-post-training/#-小模型怎么向大模型学)两节；想读懂完整的训练机制与推导，再依 S1–S4 的前置顺序读。数学工具（softmax、标准误、bootstrap 等）见[数学补给](/zh-cn/guide/math-refresher/)。
 
 ## 模型速成
 

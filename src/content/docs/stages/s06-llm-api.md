@@ -135,7 +135,7 @@ event: content_block_delta
 data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"上週"}}
 ```
 
-程式逐行讀、把每段文字接起來顯示。最後一個事件之前，通常會有一個帶最終 `usage` 的事件，成本要從那裡算。
+程式逐行讀、把每段文字接起來顯示。最後一個事件之前，通常會有一個帶最終 `usage` 的事件，成本要從那裡算。Anthropic 預設就會送；OpenAI Chat Completions 要在請求裡加 `stream_options: {"include_usage": true}` 才會送。
 
 兩個常見的坑：
 
@@ -294,7 +294,7 @@ Ollama 預設 context 依 VRAM（顯示記憶體）而定（24 GiB 以下為 4K�
 
 #### Sampling 參數的限制
 
-在目前的 Anthropic API 版本下，Claude 模型不接受 `temperature`（`top_p`、`top_k` 也一樣，帶了會回 400）；需要控制抽樣的實驗，請用本地模型或文件明確支援的 provider。
+在 Anthropic API 版本 `2026-10-21` 下（2026-11 查證），Claude 模型不接受 `temperature`（`top_p`、`top_k` 也一樣，帶了會回 400）；需要控制抽樣的實驗，請用本地模型或文件明確支援的 provider。
 
 <details class="deep">
 <summary>深入一點：API 版本、SDK 與其他 provider</summary>
@@ -494,7 +494,7 @@ Ollama 預設 context 依 VRAM（顯示記憶體）而定（24 GiB 以下為 4K�
 
 ### 可靠性與可觀測性
 
-- [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) — 重試與 jitter 的經典說明，不限 LLM，比較了幾種 jitter 的效果。
+- [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) — 重試與 jitter 的經典說明，不限 LLM；涵蓋 timeout 怎麼設、重試為什麼要有上限並集中在一層，以及加 jitter 的理由。
 - [Stripe: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency) — idempotency key 在真實支付系統裡的設計。
 - [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) — idempotency key 標準化的進度。
 - [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai) — 讀 `docs/gen-ai/` 下的 client inference span 與 metrics，有完整的欄位清單。仍在 Development 狀態。

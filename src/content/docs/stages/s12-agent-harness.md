@@ -486,7 +486,7 @@ Agentic search 適合逐步縮小搜尋範圍，但語料很大，或查詢與�
 
 - [datawhalechina/hello-agents](https://github.com/datawhalechina/hello-agents) — 簡中；第 4 章（經典範式：ReAct、plan-and-solve、reflection）、第 7 章（自己寫 agent 框架）。
 - [WenyuChiou/awesome-agentic-ai-zh](https://github.com/WenyuChiou/awesome-agentic-ai-zh) — 繁中；harness 8 元件檢查表可以拿來對照自己的實作。偏 Claude Code 生態。
-- [iThome 2026〈AI Agent 上線要想清楚的事：30 天拆解 Harness 的設計取捨〉](https://ithelp.ithome.com.tw/users/20150750/ironman/9868) — 繁中；harness 設計取捨的連載。內容尚未核對，當輔助讀物。
+- [iThome 2026〈AI Agent 上線要想清楚的事：30 天拆解 Harness 的設計取捨〉](https://ithelp.ithome.com.tw/users/20150750/ironman/9868) — 繁中；30 篇連載，作者自己設計過 harness，每篇從一個實際問題出發（中斷與取消、任務狀態、prompt cache 命中率、context 怎麼取證據），對照 OpenAI、Anthropic 等公開做法談取捨。適合做完 A12 手寫 harness 之後對照（2026-12-08 讀過目錄與第 1 篇）。
 - [datawhalechina/deepagents-in-action](https://github.com/datawhalechina/deepagents-in-action) — 簡中；第 1 章（從 framework 到 harness）、第 9 章（HITL）、第 11 章（檔案系統權限）。綁 LangChain，適合手寫之後對照框架做法。
 
 </section>

@@ -2,8 +2,8 @@
 title: Math Refresher
 head:
   - tag: title
-    content: 'AI Math Refresher: Softmax, Standard Error and Cosine | Token2Agent'
-description: 'Six math and statistics tools you need for AI and LLMs: the chain rule, softmax, log plots, standard error, bootstrap confidence intervals and cosine similarity, each with a small example you can work by hand.'
+    content: 'Math Refresher for This Roadmap: Softmax, Standard Error and More | Token2Agent'
+description: 'A quick refresher on the six math and statistics tools this roadmap uses: the chain rule, softmax, log plots, standard error, bootstrap confidence intervals and cosine similarity, each with a small example you can work by hand.'
 sidebar:
   order: 4
 ---
@@ -70,6 +70,8 @@ An API's `temperature` parameter is this T, but some APIs no longer accept these
 - A 95% confidence interval is roughly "estimate ± 1.96 × SE".
 
 **Example**: 50 questions, pass rate 0.8. SE = √(0.8 × 0.2 / 50) = √0.0032 ≈ 0.057, so the 95% confidence interval is about ±11 percentage points, or 69%–91%. Quadruple the questions (200) and the SE only halves (about ±5.5 percentage points). So to see a difference of a few percentage points, you usually need hundreds of questions.
+
+With few questions, or a pass rate close to 0% or 100%, the ± 1.96 × SE approximation breaks down (the interval is too narrow and can even go past 100%). Use the Wilson interval covered in the [next section](#bootstrap-confidence-intervals) instead; for this example it is about 67%–89%.
 
 **Used in**: [S4 Post-training and Reasoning](/en/stages/s04-post-training/) (the within-group standard deviation in GRPO, comparing self-consistency), [S8 Evals Methodology](/en/stages/s08-evals/) (the statistics section).
 

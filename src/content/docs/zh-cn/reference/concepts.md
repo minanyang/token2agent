@@ -1,14 +1,17 @@
 ---
 # Generated from src/content/docs/reference/concepts.md by scripts/zh-cn.mjs. Do not edit.
 title: 概念索引
-description: 每个概念在哪一章首次教，在哪些章深化。
+head:
+  - tag: title
+    content: AI/LLM 概念索引：每个概念在哪一章首次教｜Token2Agent
+description: AI/LLM 学习路线的概念对照表：从 backprop、attention、KV cache 到 RAG、MCP 与 agent evals，每个概念在哪一章首次教、在哪些章深化，以及应用路线先在模型速成概览哪些概念。
 sidebar:
   order: 3
 ---
 
 每个概念由一章首次介绍，其他章再进一步说明。应用路线不要求先读 Part I，需要的概念会先在[模型速成](/zh-cn/guide/app-first/#模型速成)概览，下表也会标明。各章用「（← S2 Transformer 与 decoding）」标记概念来源，用「（→ S16 安全与治理）」标记之后深入说明的章节。
 
-想找某个概念，可以先查下表。连锁律、softmax、对数图、标准误、bootstrap 与 cosine 相似度等工具，另外整理在[数学补给](/zh-cn/guide/math-refresher/)，相关列也附有对应小节。章名前的代号读法见[代号怎么读](/zh-cn/guide/how-to-use/#代号怎么读)。
+想找某个概念，可以先查下表。连锁律、softmax、对数图、标准误、bootstrap 与 cosine 相似度等工具，另外整理在[数学补给](/zh-cn/guide/math-refresher/)，相关列也附有对应小节。术语的一句话定义见[术语表](/zh-cn/reference/glossary/)。章名前的代号读法见[代号怎么读](/zh-cn/guide/how-to-use/#代号怎么读)。
 
 ## 模型
 
@@ -42,7 +45,7 @@ sidebar:
 | Prefill / decode、KV cache | [S5 推论与 serving](/zh-cn/stages/s05-inference/)（[S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)、模型速成先概览） | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/)、[S11 Context engineering](/zh-cn/stages/s11-context-engineering/)、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | Continuous batching、PagedAttention | [S5 推论与 serving](/zh-cn/stages/s05-inference/) | [S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | TTFT / TPOT / goodput | [S5 推论与 serving](/zh-cn/stages/s05-inference/) | [S6 LLM API 与应用基本功](/zh-cn/stages/s06-llm-api/)（量 TTFT）、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
-| Prompt caching（KV prefix 重用） | [S5 推论与 serving](/zh-cn/stages/s05-inference/)（应用路线：模型速成概览，[S11 Context engineering](/zh-cn/stages/s11-context-engineering/) 主教） | [S18 部署与架构](/zh-cn/stages/s18-deployment/) |
+| Prompt caching（KV prefix 重用） | [S5 推论与 serving](/zh-cn/stages/s05-inference/)（应用路线：模型速成先概览） | [S11 Context engineering](/zh-cn/stages/s11-context-engineering/)（怎么排序才能命中缓存；应用路线在这一章学完整用法）、[S18 部署与架构](/zh-cn/stages/s18-deployment/) |
 | Constrained decoding 机制 | [S5 推论与 serving](/zh-cn/stages/s05-inference/) | [S7 Prompt、structured output 与 workflows](/zh-cn/stages/s07-prompting/) |
 | 加速分类（FlashAttention、speculative decoding） | [S5 推论与 serving](/zh-cn/stages/s05-inference/) | — |
 

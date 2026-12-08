@@ -1,13 +1,16 @@
 ---
 title: Concept Index
-description: Where each concept in the AI/LLM roadmap is first taught, and which later chapters take it further.
+head:
+  - tag: title
+    content: AI/LLM Concept Index | Token2Agent
+description: 'Where each concept in this AI/LLM roadmap is first taught and deepened, from backprop, attention and the KV cache to RAG, MCP and agent evals, with Model Crash Course previews marked.'
 sidebar:
   order: 3
 ---
 
 Each concept has one introductory chapter; later chapters build on it. The application route previews model concepts in the [Model Crash Course](/en/guide/app-first/#model-crash-course), so you can skip Part I. The table marks these previews. Chapter references use "(← S2 Transformers and Decoding)" for prior explanations and "(→ S16 Security and Governance)" for later detail.
 
-Use this index to find a concept's chapter. The chain rule, softmax, log plots, standard error, bootstrap and cosine similarity are collected separately in the [Math Refresher](/en/guide/math-refresher/), with section links in the relevant rows. See [How to read the codes](/en/guide/how-to-use/#how-to-read-the-codes) for the labels before chapter titles.
+Use this index to find a concept's chapter. The chain rule, softmax, log plots, standard error, bootstrap and cosine similarity are collected separately in the [Math Refresher](/en/guide/math-refresher/), with section links in the relevant rows. For one-line definitions of terms, see the [Glossary](/en/reference/glossary/). See [How to read the codes](/en/guide/how-to-use/#how-to-read-the-codes) for the labels before chapter titles.
 
 ## Models
 
@@ -41,7 +44,7 @@ Use this index to find a concept's chapter. The chain rule, softmax, log plots, 
 | Prefill / decode, KV cache | [S5 Inference and Serving](/en/stages/s05-inference/) ([S0 AI Systems Overview](/en/stages/s00-big-picture/) and the Model Crash Course preview it) | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/), [S11 Context Engineering](/en/stages/s11-context-engineering/), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | Continuous batching, PagedAttention | [S5 Inference and Serving](/en/stages/s05-inference/) | [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | TTFT / TPOT / goodput | [S5 Inference and Serving](/en/stages/s05-inference/) | [S6 LLM APIs and Application Basics](/en/stages/s06-llm-api/) (measuring TTFT), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
-| Prompt caching (KV prefix reuse) | [S5 Inference and Serving](/en/stages/s05-inference/) (application route: previewed in the Model Crash Course, taught mainly in [S11 Context Engineering](/en/stages/s11-context-engineering/)) | [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
+| Prompt caching (KV prefix reuse) | [S5 Inference and Serving](/en/stages/s05-inference/) (application route: previewed in the Model Crash Course) | [S11 Context Engineering](/en/stages/s11-context-engineering/) (ordering context to hit the cache; the application route learns the full usage here), [S18 Deployment and Architecture](/en/stages/s18-deployment/) |
 | How constrained decoding works | [S5 Inference and Serving](/en/stages/s05-inference/) | [S7 Prompts, Structured Output and Workflows](/en/stages/s07-prompting/) |
 | A map of speedups (FlashAttention, speculative decoding) | [S5 Inference and Serving](/en/stages/s05-inference/) | — |
 

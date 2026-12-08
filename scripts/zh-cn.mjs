@@ -14,7 +14,7 @@ const sections = 'stages|guide|projects|reference|showcase';
 // Sentences about the site's own script, which conversion alone would turn into false statements.
 // Each `from` is matched against the converted text and must exist, so a source edit cannot silently skip it.
 export const overrides = {
-	'index.mdx': [['免费繁体中文 AI／LLM 学习路线', '免费简体中文 AI／LLM 学习路线']],
+	'index.mdx': [['免费繁体中文 AI/LLM 学习路线', '免费简体中文 AI/LLM 学习路线']],
 	'reference/glossary.md': [
 		['以及繁体中文的写法约定', '以及本路线的写法约定'],
 		['正文使用繁体中文，', '原文使用繁体中文，简体版由 OpenCC 自动转换；本页只转换字形，保留台湾用语以便对照；'],

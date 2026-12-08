@@ -390,7 +390,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Courses and overviews
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L8 slides (orchestration patterns, handoffs, A2A, why they fail); L18 (read once the slides are public): how multi-agent tradeoffs play out in real products; for breakdowns of deep research and coding agents, see [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/).
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) — L8 slides (orchestration patterns, handoffs, A2A, why they fail); L18 Coding & Software Agents (Nov 30; slides and video posted): the architectures and scaffold tradeoffs of real coding agents such as SWE-agent, Claude Code and OpenHands (L numbers follow the course's slide files); for breakdowns of deep research and coding agents, see [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/).
 - [Leiden Agentic LLMs](https://agenticllms.liacs.nl/syllabus) — Multi-agent social behavior, Theory of Mind (optional).
 - A2A and other agent-to-agent protocols: optional in S10 Tools and MCP, revisited in S18 Deployment and Architecture.
 

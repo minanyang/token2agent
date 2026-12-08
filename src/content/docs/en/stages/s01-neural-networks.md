@@ -23,7 +23,7 @@ sidebar:
 
 ## What this chapter covers
 
-How was the model from S0 AI Systems Overview trained? Part I Models (S1–S5) starts with the training loop: measure prediction error with a loss, compute a gradient for each parameter, take a small step to reduce the loss, and repeat tens of millions of times. The running task is predicting the next character of a name. It uses the same training objective as an LLM, at a scale you can run on a laptop.
+How was the model from S0 AI Systems Overview trained? Part I Models (S1–S5) starts with the training loop: measure prediction error with a loss, compute a gradient for each parameter, take a small step to reduce the loss, and repeat, hundreds of thousands to over a million times when pretraining a large LLM. The running task is predicting the next character of a name. It uses the same training objective as an LLM, at a scale you can run on a laptop.
 
 ## After this chapter you can
 

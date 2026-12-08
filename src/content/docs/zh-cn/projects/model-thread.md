@@ -3,8 +3,8 @@
 title: 模型项目（M1–M5）
 head:
   - tag: title
-    content: 从零实践 LLM：五个 Python 项目（M1–M5）｜Token2Agent
-description: 从零用 Python 实践 LLM 的五个项目：手写 autograd、从零写 GPT、小模型 pretraining、SFT 到 GRPO 的后训练，最后写出自己的推论服务器，贯穿 S1–S5 模型原理。
+    content: 亲手实践 LLM 各环节：五个 Python 项目（M1–M5）｜Token2Agent
+description: 用 Python 亲手做过 LLM 各环节的五个项目：手写 autograd、从零写 GPT、小模型 pretraining，再拿开源的 Qwen3 小模型做 SFT 到 GRPO 的后训练，并写出自己的推论服务器，贯穿 S1–S5 模型原理。
 sidebar:
   order: 1
 ---

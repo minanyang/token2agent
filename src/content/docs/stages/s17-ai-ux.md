@@ -10,7 +10,7 @@ sidebar:
 ---
 
 :::note[這一章]
-**前置**：[S6 LLM API 與應用基本功](/stages/s06-llm-api/)（學完後可以提早做本章必做題，但要先讀本章的工具狀態、核准與取消機制；另需基本後端與測試能力，選網頁版本時需前端基礎）；進階題會用到 [S8 Evals 方法論](/stages/s08-evals/)、[S13 Memory 與個人化](/stages/s13-memory/)、[S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/)、[S16 安全與治理](/stages/s16-security/)的成果；講義會引用後兩章的幾個例子，未讀可略過
+**前置**：[S6 LLM API 與應用基本功](/stages/s06-llm-api/)。學完 S6 就可以提早做本章必做題，但要先讀本章的工具狀態、核准與取消機制；必做題另需基本後端與測試能力，選網頁版本時還需要前端基礎。進階題會用到 [S8 Evals 方法論](/stages/s08-evals/)、[S13 Memory 與個人化](/stages/s13-memory/)、[S14 Agent evals、資料與最佳化](/stages/s14-agent-evals/)、[S16 安全與治理](/stages/s16-security/)的成果。講義會引用 S14 與 S16 的幾個例子，未讀可略過
 
 **銜接**：→ [S18 部署與架構](/stages/s18-deployment/)、[S19 真實 agent 系統與畢業專題](/stages/s19-capstone/)
 :::
@@ -23,7 +23,7 @@ sidebar:
 
 ## 在做什麼
 
-S6 LLM API 與應用基本功介紹過串流與取消，這一章接著做出使用者能理解、攔下並糾正的聊天介面。S16 安全與治理提到，使用者會核准 93% 的權限提示（approval fatigue），因此也要檢查確認畫面是否真的有用。介面會影響能收集哪些資料、上線後要監控什麼，所以排在 S18 部署與架構之前。
+S6 LLM API 與應用基本功介紹過串流與取消，這一章接著做出使用者能理解、攔下並糾正的聊天介面。S16 安全與治理引用了 Anthropic 說明 Claude Code auto mode 的文章：Claude Code 使用者會核准 93% 的手動權限提示（approval fatigue）。因此也要檢查確認畫面是否真的有用。介面會影響能收集哪些資料、上線後要監控什麼，所以排在 S18 部署與架構之前。
 
 ## 學完能
 
@@ -232,7 +232,7 @@ S8 Evals 方法論的 judge 是離線評估用的，線上每一筆回答需要�
 
 **易用性測試**看真實使用者操作介面，量的是行為，不是意見。找幾位沒參與開發的人做具體任務，邊做邊說出想法（think-aloud）；你只觀察，不提示。每個任務記：完成與否、花多久、卡在哪裡；修正最嚴重的問題後重測。
 
-例子：任務「把上週的報稅筆記整理後寄給會計師」。第二位使用者沒完成：確認卡要往下捲才看得到，他以為助理當掉了。把確認卡固定在輸入框上方後重測，1.5 分鐘完成。
+假設的例子（示意，不是實際測試結果）：任務「把上週的報稅筆記整理後寄給會計師」。第二位使用者沒完成：確認卡要往下捲才看得到，他以為助理當掉了。把確認卡固定在輸入框上方後重測，1.5 分鐘完成。
 
 直接問「你覺得好用嗎？」容易得到客套話。2 位使用者足以找出最嚴重的問題，但要比較改版前後的成功率，還需要更多人（← S8 Evals 方法論）。
 
@@ -436,7 +436,7 @@ AI 產品會改變工作的分工方式。有研究嘗試用真實職業任務�
 
 - Chip Huyen《AI Engineering》（付費書）ch1（判斷要不要做 AI 應用）、ch10（架構與使用者回饋）；[配套 repo](https://github.com/chiphuyen/aie-book) 有摘要。
 - [Stanford CS 224G](https://web.stanford.edu/class/cs224g/) — 創業導向，產品面講次。
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) Proactive Agents 講次（投影片公開後再讀）。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) L19 Proactive Agents（12/2，投影片與影片已公開；編號依課程投影片檔名）— 主動式個人 agent、何時該主動、何時該等使用者。
 
 ### 中文資源
 

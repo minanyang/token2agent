@@ -174,7 +174,7 @@ TPR = 18 ÷ 20 = 0.9，TNR = 7 ÷ 10 = 0.7。整体准确率是 25 ÷ 30 ≈ 83%
 
 - **fail 太少**：系统表现不错时，30 笔里可能只有 2–3 笔 fail，TNR 根本算不准。可以用较小的模型或故意弱化的 prompt 再产生一批输出，专门用来凑 fail 样本校准 judge；这些输出不计入系统本身的通过率。
 - **TPR / TNR 也要附区间**：它们也是从有限样本估出来的比例。只有 10 笔 fail 时，TNR = 0.8 的 95% 信赖区间大约是 ±25 个百分点（√(0.8 × 0.2 ÷ 10) ≈ 0.126，乘以 1.96），也就是说 TNR 真正落在 0.55 到 1 之间都有可能。区间很宽本身就是结论：需要更多 fail 样本。n 小、p 接近 0 或 1 时，这个公式的区间不准（上例上限超过 1），改用 Wilson 区间（这例约 0.49–0.94）。
-- **用 judge 的结果估通过率**：judge 判出来的通过率带着 judge 自己的错误。TPR、TNR 都高时影响小；TNR 低时，judge 报的通过率会比实际高。
+- **用 judge 的结果估通过率**：judge 判出来的通过率带着 judge 自己的错误。TPR、TNR 都高时影响小；TNR 低时，judge 报的通过率会比实际高。常用的修正是 Rogan–Gladen 公式：实际通过率 ≈（judge 通过率 + TNR − 1）÷（TPR + TNR − 1），只在 TPR + TNR > 1 时能用。示意：沿用上面的 TPR 0.9、TNR 0.7，假设 judge 判出的通过率是 60%，修正后是 (0.6 + 0.7 − 1) ÷ (0.9 + 0.7 − 1) = 0.3 ÷ 0.6 = 50%。TPR、TNR 本身是从人工标注的样本估出来的，也有误差，所以修正后的区间会比只对 judge 标签做 bootstrap 更宽。
 
 </details>
 
@@ -382,6 +382,7 @@ Agent 的多步骤任务怎么评估（trajectory eval、模拟用户）留到 [
 - TypeScript：用 structured output（← S7 Prompt、structured output 与 workflows）让 judge 输出 `{reason, pass}`；bootstrap 自己写 20 行即可。
 - Python：pandas 整理标注；[`scipy.stats.bootstrap`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) 算区间。
 - 标注工具：试算表就够了。想快一点，可以做一个按 `p` / `f` 逐笔标注的小网页、Streamlit 页面、Jupyter `ipywidgets` 按钮或终端脚本，通常 30–60 分钟。
+- 第 7 步的 judge TNR 偏低时，可以再用讲义〈[模型评分者可信吗？](#-模型评分者可信吗)〉展开段的 Rogan–Gladen 公式修正通过率，和未修正的数字并列（不影响验收）。
 - 成本：60 笔产生加上 judge 迭代约数百次调用，用便宜的模型通常不到 2 美元。
 - 卡住时：
   - 重读：[系统到底怎么出错？](#-系统到底怎么出错)、[模型评分者可信吗？](#-模型评分者可信吗)（含「fail 太少」）、[差几分才算真的变好？](#-差几分才算真的变好)
@@ -522,7 +523,7 @@ Agent 的多步骤任务怎么评估（trajectory eval、模拟用户）留到 [
 
 ### 课程与工具
 
-- [Stanford CS 329Z](https://cs329z.stanford.edu/) 第 13、15 讲（2026 秋季；第 15 讲的幻灯片公开后再读）；[Stanford CS224N](https://web.stanford.edu/class/cs224n/) 的第 4 份作业（LLM 评估）。
+- [Stanford CS 329Z](https://cs329z.stanford.edu/) 第 13、15 讲（2026 秋季；11/4 agent 评估与 11/11 LLM-as-judge，幻灯片已公开）；[Stanford CS224N](https://web.stanford.edu/class/cs224n/) 的第 4 份作业（LLM 评估）。
 - [anthropics/courses](https://github.com/anthropics/courses) — prompt evaluations 课程，有可执行的示例。已封存。
 - [Ragas](https://docs.ragas.io/) 等 RAG 评估框架 — S9 检索与 RAG 会用到；先理解它的指标怎么算，再拿来用。
 

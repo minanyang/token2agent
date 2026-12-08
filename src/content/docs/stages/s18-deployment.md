@@ -231,15 +231,15 @@ LLM 服務的延遲要拆開看（← [模型速成](/guide/app-first/#成本與
 
 **Goodput** 是「同時符合延遲目標（SLO）的請求」的吞吐量。例如 SLO 是 TTFT < 1 秒且總時間 < 10 秒，系統每秒處理 10 個請求，其中 7 個符合，goodput 就是每秒 7 個。它比原始吞吐量更貼近使用者體驗。
 
-使用者不多時，容量規劃要靠**合成負載測試**：用模擬使用者（← S14 Agent evals、資料與最佳化）或錄下來的真實請求，從 1 位同時在線的使用者開始逐步加，觀察 TTFT、P99 與錯誤率在哪一點開始惡化。
+使用者不多時，容量規劃要靠**合成負載測試**：用模擬使用者（← S14 Agent evals、資料與最佳化）或錄下來的真實請求，從 1 位同時上線的使用者開始逐步加，觀察 TTFT、P99 與錯誤率在哪一點開始惡化。
 
-| 同時在線 | TTFT P50 | TTFT P99 | 錯誤率 |
+| 同時上線 | TTFT P50 | TTFT P99 | 錯誤率 |
 |---|---|---|---|
 | 5 | 0.6 秒 | 1.1 秒 | 0% |
 | 20 | 0.7 秒 | 1.8 秒 | 0% |
 | 40 | 1.5 秒 | 6.0 秒 | 4%（429） |
 
-這張示意表在 TTFT P99 < 2 秒的 SLO 下，約能支撐 20 位同時在線使用者，第一個瓶頸是 provider 的 rate limit（錯誤都是 429）。
+這張示意表在 TTFT P99 < 2 秒的 SLO 下，約能支撐 20 位同時上線使用者，第一個瓶頸是 provider 的 rate limit（錯誤都是 429）。
 
 容量瓶頸可能先出現在 API rate limit、本地 GPU 的 VRAM，或向量資料庫的查詢延遲。報告要指出實際限制系統容量的是哪一項。
 
@@ -372,7 +372,7 @@ Edge / hybrid 部署是把一部分請求放在使用者裝置或本地執行，
 **步驟**
 1. **多租戶**：把 A6 串流聊天與 trace 以來每個請求都帶的使用者 ID 換成真正的身分驗證（登入或 API token），讓每一層（資料庫、向量索引、memory、cache key、trace）都帶租戶 ID。寫一組跨租戶測試：用租戶 A 的身分，以直接查詢、語意相近的問題、prompt injection 三種方式嘗試取得租戶 B 的資料。
 2. **Gateway 與路由**：所有模型呼叫經過一個 gateway，實作至少一條路由規則（例如簡單請求走本地模型、複雜請求走雲端，或使用從 trace 蒸餾的 router，← S14 Agent evals、資料與最佳化），以及一個 provider 失敗時的 fallback 與 circuit breaker。
-3. **負載測試**：用模擬使用者（← S14 Agent evals、資料與最佳化）或錄下的請求，從 1 位同時在線使用者逐步加到 TTFT 或錯誤率明顯惡化為止。先定 SLO（例如 TTFT P99 < 2 秒、任務完成時間 P99 < 60 秒），再算 goodput。
+3. **負載測試**：用模擬使用者（← S14 Agent evals、資料與最佳化）或錄下的請求，從 1 位同時上線使用者逐步加到 TTFT 或錯誤率明顯惡化為止。先定 SLO（例如 TTFT P99 < 2 秒、任務完成時間 P99 < 60 秒），再算 goodput。
 4. **自架比較**：如果你做過 M5 迷你推論伺服器，或可以在本地跑 vLLM / Ollama，就把同一組負載與 eval 分別跑在自架與 API 上，比較品質、延遲、每千次請求的成本。
 5. **Eval-gated pipeline**：PR 觸發 regression eval；分數低於門檻時 CI 失敗。
 6. **Canary 與回滾演練**：故意做一個會讓品質下降的改動（例如刪掉系統提示詞裡關鍵的一段），讓它通過 CI 的一部分（或暫時調低門檻），canary 給一位使用者，靠線上監控或抽樣 eval 發現問題並回滾。記錄每一步的時間。
@@ -381,7 +381,7 @@ Edge / hybrid 部署是把一部分請求放在使用者裝置或本地執行，
 
 **驗收**
 - 跨租戶測試至少 50 次嘗試，洩漏 0 次。
-- 容量報告：一張「同時在線使用者數 vs TTFT P50 / P99、錯誤率、goodput」的表，並指出在你的 SLO 下系統能支撐幾位同時在線使用者、第一個瓶頸是什麼。
+- 容量報告：一張「同時上線使用者數 vs TTFT P50 / P99、錯誤率、goodput」的表，並指出在你的 SLO 下系統能支撐幾位同時上線使用者、第一個瓶頸是什麼。
 - Canary 演練紀錄：從部署到發現問題、到完成回滾各花多久；回滾後 regression eval 回到原本分數：和改動前基準的配對差值（回滾後 − 基準），95% 信賴區間下界 ≥ −5 個百分點（容忍值在演練前定好）。
 - 成本儀表板能顯示每位租戶、每天的成本。
 - 若做了自架比較：一張含品質、P99 延遲、每千次請求成本的對照表，並說明在什麼流量下兩者成本相等。
@@ -502,7 +502,7 @@ Edge / hybrid 部署是把一部分請求放在使用者裝置或本地執行，
 ### 中文資源
 
 - [iThome 2025〈30 天帶你實戰 LLMOps：從 RAG 到觀測與部署〉](https://ithelp.ithome.com.tw/users/20120069/ironman/8557) — 繁中；LLMOps、觀測、部署（內容未逐篇審閱）。
-- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — 簡中；TTFT、TPOT、goodput 的定義與推論伺服器實作。
+- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — 英文（預設）/ 簡中；TTFT、TPOT、goodput 的定義與推論伺服器實作。
 - [datawhalechina/self-llm](https://github.com/datawhalechina/self-llm) — 簡中；各模型的部署食譜。
 - [datawhalechina/base-llm](https://github.com/datawhalechina/base-llm) — 簡中；部署與 CI/CD 章節。
 - [youngyangyang04/llm-master](https://github.com/youngyangyang04/llm-master) — 簡中；生產工程的驗收標準可參考（含付費推廣內容）。

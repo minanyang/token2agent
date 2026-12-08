@@ -2,7 +2,7 @@
 title: S7 Prompts, Structured Output and Workflows
 head:
   - tag: title
-    content: Prompt Engineering and Structured Output Tutorial (S7) | Token2Agent
+    content: Prompt Engineering, Structured Output and Workflows Tutorial (S7) | Token2Agent
 description: "Hands-on prompt engineering: write good system prompts and few-shot examples, get reliable structured output with a JSON schema, understand function calling, and build dependable features from fixed workflows."
 sidebar:
   order: 7

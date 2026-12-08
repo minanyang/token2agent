@@ -135,7 +135,7 @@ event: content_block_delta
 data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Last week"}}
 ```
 
-Your code reads line by line and appends each piece of text to the display. Just before the last event there's usually one carrying the final `usage`; compute the cost from that.
+Your code reads line by line and appends each piece of text to the display. Just before the last event there's usually one carrying the final `usage`; compute the cost from that. Anthropic sends it by default; OpenAI Chat Completions sends it only if the request sets `stream_options: {"include_usage": true}`.
 
 Two common pitfalls:
 
@@ -294,7 +294,7 @@ Rerunning a failing test until it passes can hide a real problem. Require determ
 
 #### Limits on sampling parameters
 
-On the current Anthropic API version, Claude models don't accept `temperature` (nor `top_p` or `top_k`; sending any of them returns 400). For experiments that need to control sampling, use a local model or a provider whose docs explicitly support it.
+Under Anthropic API version `2026-10-21` (checked 2026-11), Claude models don't accept `temperature` (nor `top_p` or `top_k`; sending any of them returns 400). For experiments that need to control sampling, use a local model or a provider whose docs explicitly support it.
 
 <details class="deep">
 <summary>Going deeper: API versions, SDKs and other providers</summary>
@@ -494,7 +494,7 @@ The lecture already covers what this chapter needs. The material below is for re
 
 ### Reliability and observability
 
-- [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) — the classic explanation of retries and jitter, not specific to LLMs, comparing several kinds of jitter.
+- [AWS: Timeouts, retries, and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) — the classic explanation of retries and jitter, not specific to LLMs: how to set timeouts, why to cap retries and keep them in one layer, and why to add jitter.
 - [Stripe: Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency) — how idempotency keys are designed in a real payment system.
 - [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) — the status of standardizing idempotency keys.
 - [OpenTelemetry GenAI semantic conventions](https://github.com/open-telemetry/semantic-conventions-genai) — read the client inference span and metrics docs under `docs/gen-ai/` for the full field list. Still in Development status.

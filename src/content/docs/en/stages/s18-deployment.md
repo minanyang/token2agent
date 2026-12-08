@@ -498,5 +498,6 @@ The lecture already covers what this chapter needs. The material below is for re
 - [Stanford CS25 V6](https://web.stanford.edu/class/cs25/) — Frye (Modal) on production serving.
 - [Berkeley Agentic AI F25](https://agenticai-learning.org/f25) — Bavor (Sierra) on deploying agents.
 - [CMU 11-868 LLM Systems](https://llmsystem.github.io/llmsystem2026spring/docs/Syllabus) — the research context for serving systems (DistServe and others).
+- [datawhalechina/zero-to-sglang](https://github.com/datawhalechina/zero-to-sglang) — in English (default) and Chinese; definitions of TTFT, TPOT and goodput, and building an inference server.
 
 </section>
