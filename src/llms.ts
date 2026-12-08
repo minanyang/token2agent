@@ -63,6 +63,7 @@ export async function llmsTxt(lang: Lang): Promise<Response> {
 		line('reference/concepts'),
 		line('reference/sources'),
 		line('guide/math-refresher'),
+		line('about'),
 		'',
 	].join('\n');
 

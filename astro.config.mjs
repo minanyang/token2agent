@@ -128,6 +128,7 @@ export default defineConfig({
 						{ slug: 'reference/sources' },
 						{ slug: 'reference/glossary' },
 						{ slug: 'reference/concepts' },
+						{ slug: 'about' },
 					],
 				},
 			].map((group) => ({ ...group, translations: { ...group.translations, 'zh-CN': toSimplified(group.label) } })),

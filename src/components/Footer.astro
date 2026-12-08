@@ -1,5 +1,5 @@
 ---
-// Wraps Starlight's footer to add the license notice under every page.
+// Wraps Starlight's footer to add the author and AI-assistance line and the license notice under every page.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import { t } from '../i18n';
 
@@ -7,6 +7,7 @@ const strings = t(Astro.locals.starlightRoute.lang);
 ---
 
 <Default />
+<p class="license" set:html={strings.about} />
 <p class="license" set:html={strings.license} />
 {strings.conversionNote && <p class="license" set:html={strings.conversionNote} />}
 

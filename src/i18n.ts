@@ -34,6 +34,8 @@ const zhTW = {
 	siteName: 'Token2Agent：從 token 到 agent 的 AI/LLM 學習路線',
 	license:
 		'講義內容以 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" rel="license noopener">CC BY-NC-SA 4.0</a> 授權：可以轉載與改作，但要標示出處、不得用於商業用途，改作也要用相同授權。引用的第三方內容與商標屬於原作者。',
+	about:
+		'作者 Min-An Yang。講義在 AI（Claude）協助下起草與翻譯，由作者審閱；分工與查核方式見<a href="/about/">關於這個網站</a>。',
 	depthGroup: '閱讀模式',
 	depthSimple: '淺顯',
 	depthDeep: '深入',
@@ -83,6 +85,8 @@ const en: typeof zhTW = {
 	siteName: 'Token2Agent: The AI/LLM Roadmap, from Tokens to Agents',
 	license:
 		'Lecture content is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en" rel="license noopener">CC BY-NC-SA 4.0</a>: you may share and adapt it with attribution, not for commercial use, and adaptations must use the same license. Quoted third-party content and trademarks belong to their owners.',
+	about:
+		'By Min-An Yang. Lectures are drafted and translated with AI (Claude) assistance and reviewed by the author; see <a href="/en/about/">About this site</a> for who does what and how facts are checked.',
 	depthGroup: 'Reading mode',
 	depthSimple: 'Simple',
 	depthDeep: 'Deep',
@@ -140,6 +144,7 @@ const zhCN = {
 	...(Object.fromEntries(Object.entries(zhTW).map(([key, value]) => [key, simplify(value)])) as typeof zhTW),
 	license: toSimplified(zhTW.license).replace('deed.zh-hant', 'deed.zh-hans'),
 	codesHref: `/zh-cn${toSimplified(zhTW.codesHref)}`,
+	about: toSimplified(zhTW.about).replace('href="/about/"', 'href="/zh-cn/about/"'),
 	conversionNote:
 		'简体版由繁体中文原文以 <a href="https://github.com/BYVoid/OpenCC">OpenCC</a> 自动转换，用词不妥的地方欢迎<a href="https://github.com/minanyang/token2agent/issues">开 issue</a>。',
 };
