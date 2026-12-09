@@ -418,6 +418,27 @@ The core exercise uses a public document set rather than the notes assistant: an
 
 **Note**: labeling queries (and word segmentation, if you use the Chinese set) usually takes more work than you expect.
 
+:::note[Test run (2026-12-09)]
+**Setup**: Apple M1 Max with 64 GB of memory. The four Taiwanese labor laws were downloaded from the Laws & Regulations Database on 2026-12-09 and split into 243 chunks. BM25 used SQLite FTS5 with `Intl.Segmenter` word segmentation, dense used `qwen3-embedding:0.6b` on Ollama, and hybrid used RRF (k = 60). The 30 synthetic queries came from `qwen3:8b`; the 20 everyday-language queries and their correct articles were written and labeled by Claude, and each label was rechecked. Claude Code wrote and ran the code to this exercise's spec; the author checked the results.
+
+**Results** (Recall@10, bootstrap 95% confidence interval in brackets):
+
+| Method | Synthetic queries (30) | Everyday queries (20) |
+|---|---|---|
+| BM25 | 0.97 [0.90, 1.00] | 0.50 [0.30, 0.70] |
+| dense | 0.93 [0.83, 1.00] | 0.96 [0.90, 1.00] |
+| hybrid | 0.93 [0.83, 1.00] | 0.75 [0.55, 0.92] |
+
+MRR on everyday queries: BM25 0.38, dense 0.94, hybrid 0.59. Queries out of 50 with no correct article in the top 10: BM25 11, dense 2, hybrid 6. A second set of synthetic queries, generated from another 30 articles (only 1 shared with the first set), gave BM25 a Recall@10 of 0.93, in line with the first.
+
+**Why they failed**:
+- BM25: everyday words differ from the statute's, such as "pregnant" (懷孕) versus the legal term (妊娠), "minimum wage" (最低薪資) versus "basic wage" (基本工資), or "national holiday" and "pay" (國定假日, 薪水) versus the statute's "holiday" and "wages" (休假日, 工資). Segmentation also failed: 資遣 ("lay off") and 資遣費 ("severance pay") became different tokens and never matched. Also indexing every pair of adjacent characters raised everyday-query Recall@10 only from 0.50 to 0.60.
+- dense: both failures were bad synthetic queries. For example, the model read "These rules are made under Article 43 of the Labor Standards Act" and wrote "Can an employer refuse a worker's leave request for special reasons?", which that article can't answer. Spot-check synthetic queries before using them.
+- hybrid: when BM25 misses the correct article or ranks it low, RRF gives it only the dense share of the score, while wrong articles ranked reasonably high by both methods (for example 4th by BM25 and 6th by dense) add up to more. For "Can I ask for lighter work while pregnant?", BM25 ranked the correct article 86th and dense 1st; merged, it came 13th.
+
+**Compared with the lecture**: both of the lecture's warnings came true. [How do you measure retrieval and generation separately?](#-how-do-you-measure-retrieval-and-generation-separately) warns that synthetic questions reuse the passage's wording and inflate BM25 scores: the same BM25 scored 0.97 on synthetic queries and 0.50 on everyday ones. [How do keyword and vector search work together?](#-how-do-keyword-and-vector-search-work-together) warns that if one method performs poorly on your data, combining results may simply add its errors: on everyday queries hybrid (0.75) lost to dense (0.96). With only 20 everyday queries, the confidence intervals are still wide.
+:::
+
 <section class="deep-section">
 
 ### Advanced: System project A9: RAG with citations, split evaluation and embedding fine-tuning
