@@ -15,6 +15,7 @@ const sections = 'stages|guide|projects|reference|showcase';
 // Each `from` is matched against the converted text and must exist, so a source edit cannot silently skip it.
 export const overrides = {
 	'index.mdx': [['免费繁体中文 AI/LLM 学习路线', '免费简体中文 AI/LLM 学习路线']],
+	'stages/s06-llm-api.md': [['「服务器」「用户」这类大陆用语不会变成「服务器」「用户」', '「服务器」「用户」这类大陆用语不会变成台湾用语「伺服器」「使用者」']],
 	'reference/glossary.md': [
 		['以及繁体中文的写法约定', '以及本路线的写法约定'],
 		['正文使用繁体中文，', '原文使用繁体中文，简体版由 OpenCC 自动转换；本页只转换字形，保留台湾用语以便对照；'],

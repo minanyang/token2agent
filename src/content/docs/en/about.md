@@ -33,6 +33,7 @@ Twenty chapters in three languages, with vendor APIs and specs that change quick
 ## What should readers know?
 
 - Most token counts, prices, latencies and dataset sizes in the chapters' worked examples are assumed values chosen to explain an idea. The text labels them as illustrative or assumed; they are not measurements.
+- Some required exercises end with a "Test run" block: Claude Code wrote and ran the code to the exercise's spec on the author's computer, and the author checked the results. These are real measurements, but only for the date, model and hardware stated in the block.
 - Cited sources keep their original dates and caveats; sources with a bias (such as a vendor's own docs) are marked in Sources.
 
 ## Found a mistake?

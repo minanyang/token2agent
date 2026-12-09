@@ -366,6 +366,18 @@ Turn 1: input 3,100 × 3 / 1,000,000 = 0.0093, output 400 × 15 / 1,000,000 = 0.
   - Reread: [Should you retry on an error?](#-should-you-retry-on-an-error) (formula in the collapsible section), [streaming](#-how-do-you-stream-the-answer), [testing](#-how-do-you-test-output-that-changes)
   - Further: the HTTP errors section of Anthropic's "Errors" page, the "Jitter" section of the AWS article
 
+:::note[Test run (2026-12-09)]
+**Setup**: Apple M1 Max with 64 GB of memory, Ollama 0.40.21 running `qwen3:0.6b` (thinking off), fully local at zero cost. Claude Code wrote and ran the code to this exercise's spec; the author checked the results.
+
+**What was done**: steps 1–7. The "real model" in step 1 was this local model, so there are no cost or latency figures for a paid API, and step 8 (switching to a local model) wasn't done separately.
+
+**Results**: all 20 log lines have the 9 fields. The first call had to load the model, with a TTFT of 885 ms; over the next 19, median TTFT was 21 ms and median total latency 198 ms. The tests, which only talk to a local mock server (429, repeated 500s, 400, an error mid-stream, a 10-second stall between chunks, cancellation, replaying a recorded call), passed 10 runs in a row; on cancellation, the logged last chunk always arrived 62–99 ms before the cancel. The network was never actually unplugged.
+
+**What differed from the lecture**: with a small model the bottleneck is quality, not speed. The prompts were in Traditional Chinese, yet all 20 answers mixed in Simplified characters, and at least 5 of the 20 explanations were wrong; for example, 304 was described as "resource not found" and 504 as "wrong request method."
+
+**Follow-up: output must match the user's language**: with a system prompt saying "always answer in Traditional Chinese (Taiwan usage)," 16 of 20 answers still mixed in Simplified characters; the prompt alone couldn't stop it. The fix was an output-language setting in the call layer that converts each streamed chunk to Traditional characters with OpenCC. Rerunning the same 20 prompts gave 0 of 20, with a median TTFT of 37 ms (the system prompt adds input). Character-level conversion only changes the script: Mainland terms such as 服務器 and 用戶 don't become the Taiwan terms 伺服器 and 使用者; converting vocabulary needs the whole text first. Correct script doesn't make wrong answers right: a small model is handy for testing the call layer, but its answers can't go straight to users.
+:::
+
 <section class="deep-section">
 
 ### Advanced: System project A6: Start your system
