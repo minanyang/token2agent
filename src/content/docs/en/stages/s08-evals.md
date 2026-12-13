@@ -389,6 +389,36 @@ Acceptance criteria: the pass rate of the original 60 outputs with a 95% bootstr
 
 **Note**: most of the work is in the two rounds of reading and labeling by hand.
 
+:::note[Test run (2026-12-10)]
+**Setup**: Apple M1 Max with 64 GB of memory, Ollama 0.40.21, thinking off, cost 0. Ground truth was generated with a fixed seed as in step 1 of the S7 exercise, and `qwen3:8b` wrote 60 Traditional Chinese customer-service texts. A script checked each text's date and amount and had it rewritten if they didn't match; 59 texts matched exactly and 1 wrote the date in a different format with the right value. The feature under test is `qwen3:8b` "summarize this text in one sentence"; the judge is also `qwen3:8b` (temperature 0, structured output), so the model under test and the judge are the same model. Claude Code wrote and ran the code to this exercise's spec; Claude also did the open coding and the pass / fail labels, committed before the judge first ran; a separate Claude subagent that couldn't see those labels relabeled all 120 independently and agreed on 118 (Cohen's κ 0.94).
+
+**Stage 1**: failure categories in the 60 outputs: copies the source's voice ("thank you", "we") 30, factual error 4, near-verbatim copy 2, Mainland Chinese wording 1; 23 had no problem.
+
+**Stage 3**: the judge checks "content is correct": nothing wrong or made up, and the main event isn't missing. The original 60 had only 4 fails, so 60 outputs from `qwen3:0.6b` were added (18 fails), giving dev and test sets of 60 each with 11 fails each. The judge prompt went through 5 versions on dev; only the final version ran on test, and the first test run is the result:
+
+| | Judge agreed | Rate | Wilson 95% CI |
+|---|---|---|---|
+| TPR (49 labeled pass) | 46 | 0.94 | [0.83, 0.98] |
+| TNR (11 labeled fail) | 10 | 0.91 | [0.62, 0.98] |
+
+Running the same prompt on test twice more, only to check stability, gave the same verdict on all 60 items each time.
+
+These numbers have two limits. First, the 6 items marked "borderline" while labeling all landed in dev in the random split, so test holds only the clearer cases. Second, both items where the independent relabel disagreed are in test, and one of them turns "about to arrange shipping" into "shipping arranged", which by the same criterion should be a fail; with that label changed, TPR is 0.96 (46/48) and TNR 0.83 (10/12, Wilson interval [0.55, 0.95]).
+
+**Stage 4**: the judge's pass rate on the original 60 is 93% (56/60), bootstrap 95% CI 87%–98%. With p near 1 a bootstrap interval tends to be too narrow; the Wilson interval for the same proportion is 84%–97%.
+
+**Problems along the way**:
+- The first attempt to add fails used a weakened prompt with no length limit (just "summarize this text"), and `qwen3:0.6b` copied almost the whole text; only 2 of the 60 added something the text doesn't say, still too few fails. The small model with the original "one sentence" limit was what started dropping the main event, for example a whole summary that was just "8980元" or "感謝您的來信。" ("Thank you for your message.").
+- The criterion changed too: it first covered factual errors only, and "main event missing" was added after reading the small model's batch.
+- The examples in judge prompt version 2 came from errors seen while labeling, without first excluding test. Version 3 removed the two examples plainly taken from test, but the examples in the "core problem" item ("the bill amount is wrong", "the atmosphere was calm") stayed through the final version and resemble 3 fails in test. The judge got all 3 right; without them, TNR is 7/8. This is the biggest flaw in the result: only dev should be open while writing the judge prompt.
+- The first 3 versions only listed error types in the prompt, and dev TNR stayed at 0.73. Version 4 had the judge fill in fields first ("who speaks in the source", "who speaks in the summary", "core event", "does the summary state the core event") and then decide; dev TNR rose to 0.91, but it started failing summaries for leaving out details (TPR 0.94). Version 5 said that leaving things out is not an error; dev TPR went back to 1.00 with TNR 0.82, and that version ran on test.
+- The judge misreads too: on one test item it read the summary's "25574元" as "25570元" and failed it.
+
+**Compared with the lecture**: the points in [Can you trust a model grader?](#-can-you-trust-a-model-grader) all came up: a system that does well has too few fails (4 of 60) and needs more added; with only 11 fails the TNR interval runs from 0.62 to 0.98; and the criterion changed while reading the data (criteria drift).
+
+**Not covered in the lecture: added fails don't calibrate the judge for real ones**: the labeled pass rate on the original 60 is also 93%, but that's a coincidence: the judge wrongly failed 2 and missed 2, which cancel out. The 4 original fails were all subtle (1/11 written as November 1, a conditional turned into a required step, the wrong speaker, who asked whom reversed), and the judge caught 2 of them; most of the small model's fails dropped the main event entirely, leaving only pleasantries, an amount or a description of the atmosphere, and the judge caught all 9 in test. This run can't separate the causes: the real errors may simply be harder to catch, or it may be the self-enhancement bias the lecture mentions, since the original 60 and the judge come from the same model. Either way, a Rogan–Gladen correction using the test TPR and TNR goes wrong: it gives 99%, further from the labels than before. Its interval can't be computed reliably this time either, because test and the original 60 share 30 items and corrected values above 100% get clipped, so none is given. The formula assumes the judge's error rates are the same on both sets of data; when the added fails don't resemble the real ones, that assumption breaks.
+:::
+
 <section class="deep-section">
 
 ### Advanced: System project A8: Error analysis, golden set and eval runner
