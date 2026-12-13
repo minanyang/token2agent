@@ -419,7 +419,7 @@ Recall@10 = (1 + 0) ÷ 2 = 0.5，第 12 名不在前 10 名。MRR = (1/2 + 1/12)
 **提醒**：中文斷詞與查詢標註通常比預期費工。
 
 :::note[實測（2026-12-09）]
-**環境**：Apple M1 Max、64 GB 記憶體。四部法規 2026-12-09 取自全國法規資料庫，切成 243 塊。BM25 用 SQLite FTS5 加 `Intl.Segmenter` 斷詞，dense 用 Ollama 的 `qwen3-embedding:0.6b`，hybrid 用 RRF（k = 60）。30 筆合成查詢由 `qwen3:8b` 產生；20 筆口語查詢與其正確條文由 Claude 撰寫與標註，標註逐筆複查過。程式由 Claude Code 依本題規格撰寫並執行，作者檢查結果。
+**環境**：Apple M1 Max、64 GB 記憶體。四部法規 2026-12-09 取自全國法規資料庫，切成 243 塊。BM25 用 SQLite FTS5 加 `Intl.Segmenter` 斷詞，dense 用 Ollama 的 `qwen3-embedding:0.6b`，hybrid 用 RRF（k = 60）。30 筆合成查詢由 `qwen3:8b` 產生；20 筆口語查詢與其正確條文由 Claude 撰寫與標註，標註由 Claude 逐筆複查過。程式由 Claude Code 依本題規格撰寫並執行。
 
 **結果**（Recall@10，方括號是 bootstrap 95% 信賴區間）：
 

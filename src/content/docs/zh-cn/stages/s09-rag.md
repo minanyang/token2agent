@@ -420,7 +420,7 @@ Recall@10 = (1 + 0) ÷ 2 = 0.5，第 12 名不在前 10 名。MRR = (1/2 + 1/12)
 **提醒**：中文分词与查询标注通常比预期费工。
 
 :::note[实测（2026-12-09）]
-**环境**：Apple M1 Max、64 GB 内存。四部法规 2026-12-09 取自全国法规资料库，切成 243 块。BM25 用 SQLite FTS5 加 `Intl.Segmenter` 分词，dense 用 Ollama 的 `qwen3-embedding:0.6b`，hybrid 用 RRF（k = 60）。30 笔合成查询由 `qwen3:8b` 产生；20 笔口语查询与其正确条文由 Claude 撰写与标注，标注逐笔复查过。程序由 Claude Code 依本题规格撰写并执行，作者检查结果。
+**环境**：Apple M1 Max、64 GB 内存。四部法规 2026-12-09 取自全国法规资料库，切成 243 块。BM25 用 SQLite FTS5 加 `Intl.Segmenter` 分词，dense 用 Ollama 的 `qwen3-embedding:0.6b`，hybrid 用 RRF（k = 60）。30 笔合成查询由 `qwen3:8b` 产生；20 笔口语查询与其正确条文由 Claude 撰写与标注，标注由 Claude 逐笔复查过。程序由 Claude Code 依本题规格撰写并执行。
 
 **结果**（Recall@10，方括号是 bootstrap 95% 信赖区间）：
 

@@ -367,7 +367,7 @@ Ollama 預設 context 依 VRAM（顯示記憶體）而定（24 GiB 以下為 4K�
   - 延伸：Anthropic〈Errors〉頁的 HTTP errors 段、AWS 那篇的「Jitter」段
 
 :::note[實測（2026-12-09）]
-**環境**：Apple M1 Max、64 GB 記憶體，Ollama 0.40.21 跑 `qwen3:0.6b`（關閉思考），全程本地，成本 0。由 Claude Code 依本題規格寫程式並執行，作者檢查結果。
+**環境**：Apple M1 Max、64 GB 記憶體，Ollama 0.40.21 跑 `qwen3:0.6b`（關閉思考），全程本地，成本 0。由 Claude Code 依本題規格寫程式並執行。
 
 **做了什麼**：步驟 1–7。步驟 1 的「真實模型」就是這個本地模型，所以沒有單價設定檔，也沒有付費 API 的成本與延遲數字；步驟 8「切到本地模型」也就沒有另外做。
 

@@ -419,7 +419,7 @@ The core exercise uses a public document set rather than the notes assistant: an
 **Note**: labeling queries (and word segmentation, if you use the Chinese set) usually takes more work than you expect.
 
 :::note[Test run (2026-12-09)]
-**Setup**: Apple M1 Max with 64 GB of memory. The four Taiwanese labor laws were downloaded from the Laws & Regulations Database on 2026-12-09 and split into 243 chunks. BM25 used SQLite FTS5 with `Intl.Segmenter` word segmentation, dense used `qwen3-embedding:0.6b` on Ollama, and hybrid used RRF (k = 60). The 30 synthetic queries came from `qwen3:8b`; the 20 everyday-language queries and their correct articles were written and labeled by Claude, and each label was rechecked. Claude Code wrote and ran the code to this exercise's spec; the author checked the results.
+**Setup**: Apple M1 Max with 64 GB of memory. The four Taiwanese labor laws were downloaded from the Laws & Regulations Database on 2026-12-09 and split into 243 chunks. BM25 used SQLite FTS5 with `Intl.Segmenter` word segmentation, dense used `qwen3-embedding:0.6b` on Ollama, and hybrid used RRF (k = 60). The 30 synthetic queries came from `qwen3:8b`; the 20 everyday-language queries and their correct articles were written and labeled by Claude, and Claude rechecked each label. Claude Code wrote and ran the code to this exercise's spec.
 
 **Results** (Recall@10, bootstrap 95% confidence interval in brackets):
 

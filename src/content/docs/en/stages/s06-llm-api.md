@@ -367,7 +367,7 @@ Turn 1: input 3,100 × 3 / 1,000,000 = 0.0093, output 400 × 15 / 1,000,000 = 0.
   - Further: the HTTP errors section of Anthropic's "Errors" page, the "Jitter" section of the AWS article
 
 :::note[Test run (2026-12-09)]
-**Setup**: Apple M1 Max with 64 GB of memory, Ollama 0.40.21 running `qwen3:0.6b` (thinking off), fully local at zero cost. Claude Code wrote and ran the code to this exercise's spec; the author checked the results.
+**Setup**: Apple M1 Max with 64 GB of memory, Ollama 0.40.21 running `qwen3:0.6b` (thinking off), fully local at zero cost. Claude Code wrote and ran the code to this exercise's spec.
 
 **What was done**: steps 1–7. The "real model" in step 1 was this local model, so there is no price config file and no cost or latency figures for a paid API, and step 8 (switching to a local model) wasn't done separately.
 
