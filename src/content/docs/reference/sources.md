@@ -43,7 +43,6 @@ sidebar:
 | [台大 李宏毅 生成式 AI 導論 2024](https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php) | 繁中影片、由上而下講原理 | [S0 AI 系統概觀](/stages/s00-big-picture/) 到 [S5 推論與 serving](/stages/s05-inference/)、[S7 Prompt、structured output 與 workflows](/stages/s07-prompting/)、[S16 安全與治理](/stages/s16-security/) |
 | [台大 李宏毅 機器學習 2025 春](https://speech.ee.ntu.edu.tw/~hylee/ml/2025-spring.php) | AI Agent、推理、微調與遺忘、model editing / merging | [S2 Transformer 與 decoding](/stages/s02-transformer/) 到 [S4 Post-training 與 reasoning](/stages/s04-post-training/) |
 | [台大 李宏毅 Introduction to GenAI and ML 2025 秋](https://speech.ee.ntu.edu.tw/~hylee/GenAI-ML/2025-fall.php) | 含「上下文工程」一講 | [S0 AI 系統概觀](/stages/s00-big-picture/)、[S11 Context engineering](/stages/s11-context-engineering/) |
-| [台大 陳縕儂 ADL 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) | 繁中講課；RAG、agents、Human-AI Interaction | [S1 神經網路基礎](/stages/s01-neural-networks/) 到 [S2 Transformer 與 decoding](/stages/s02-transformer/)、[S9 檢索與 RAG](/stages/s09-rag/)、[S17 產品與 AI UX](/stages/s17-ai-ux/) |
 | [清大 高宏宇 NLP 2026](https://github.com/IKMLab/NTHU_Natural_Language_Processing) | 繁中 / 英文雙語投影片與影片 | [S1 神經網路基礎](/stages/s01-neural-networks/) 到 [S4 Post-training 與 reasoning](/stages/s04-post-training/) |
 
 ## 書與長篇教材
@@ -409,7 +408,7 @@ sidebar:
 
 | 來源 | 定位 | 對應章節 |
 |---|---|---|
-| 李宏毅、陳縕儂、高宏宇課程 | 見上方「大學課程」 | — |
+| 李宏毅、高宏宇課程 | 見上方「大學課程」 | — |
 | [MiuLab/Taiwan-LLM](https://github.com/MiuLab/Taiwan-LLM) | 繁中模型 repo；README 提到的 TMLU、TMMLU+、TCEval 可作繁中評測參考（是模型 repo，不是教材） | [S8 Evals 方法論](/stages/s08-evals/) |
 | [iThome 2025〈團隊 AI 運維手冊：System Prompt 的設計、部署與維護〉](https://ithelp.ithome.com.tw/users/20178160/ironman/8461) | prompt 當作團隊資產管理 | [S7 Prompt、structured output 與 workflows](/stages/s07-prompting/) |
 | [iThome 2025〈AI 產品與架構設計之旅：從 0 到 1，再到 Day 2〉](https://ithelp.ithome.com.tw/users/20178352/ironman/8789) | 產品與架構實戰 | [S17 產品與 AI UX](/stages/s17-ai-ux/) |

@@ -566,6 +566,5 @@ Recall@10 = (1 + 0) ÷ 2 = 0.5，第 12 名不在前 10 名。MRR = (1/2 + 1/12)
 - [datawhalechina/all-in-rag](https://github.com/datawhalechina/all-in-rag) — 簡中；可補充這一章的實作，涵蓋查詢改寫、Text2SQL、RAG 評估、GraphRAG。範例偏 Milvus。
 - [ZJU-LLMs/Foundations-of-LLMs](https://github.com/ZJU-LLMs/Foundations-of-LLMs) — 簡中；第 6 章檢索增強生成。
 - [datawhalechina/tiny-universe](https://github.com/datawhalechina/tiny-universe) — 簡中；TinyRAG 是最小的 RAG 實作，可以對照自己寫的版本。
-- [台大 陳縕儂 ADL 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) — 繁中講課；RAG 講次。
 
 </section>

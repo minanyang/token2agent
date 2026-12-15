@@ -44,7 +44,6 @@ sidebar:
 | [台大 李宏毅 生成式 AI 导论 2024](https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php) | 繁中视频、由上而下讲原理 | [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/) 到 [S5 推论与 serving](/zh-cn/stages/s05-inference/)、[S7 Prompt、structured output 与 workflows](/zh-cn/stages/s07-prompting/)、[S16 安全与治理](/zh-cn/stages/s16-security/) |
 | [台大 李宏毅 机器学习 2025 春](https://speech.ee.ntu.edu.tw/~hylee/ml/2025-spring.php) | AI Agent、推理、微调与遗忘、model editing / merging | [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/) 到 [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/) |
 | [台大 李宏毅 Introduction to GenAI and ML 2025 秋](https://speech.ee.ntu.edu.tw/~hylee/GenAI-ML/2025-fall.php) | 含「上下文工程」一讲 | [S0 AI 系统概观](/zh-cn/stages/s00-big-picture/)、[S11 Context engineering](/zh-cn/stages/s11-context-engineering/) |
-| [台大 陈缊侬 ADL 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) | 繁中讲课；RAG、agents、Human-AI Interaction | [S1 神经网络基础](/zh-cn/stages/s01-neural-networks/) 到 [S2 Transformer 与 decoding](/zh-cn/stages/s02-transformer/)、[S9 检索与 RAG](/zh-cn/stages/s09-rag/)、[S17 产品与 AI UX](/zh-cn/stages/s17-ai-ux/) |
 | [清大 高宏宇 NLP 2026](https://github.com/IKMLab/NTHU_Natural_Language_Processing) | 繁中 / 英文双语幻灯片与视频 | [S1 神经网络基础](/zh-cn/stages/s01-neural-networks/) 到 [S4 Post-training 与 reasoning](/zh-cn/stages/s04-post-training/) |
 
 ## 书与长篇教材
@@ -410,7 +409,7 @@ sidebar:
 
 | 来源 | 定位 | 对应章节 |
 |---|---|---|
-| 李宏毅、陈缊侬、高宏宇课程 | 见上方「大学课程」 | — |
+| 李宏毅、高宏宇课程 | 见上方「大学课程」 | — |
 | [MiuLab/Taiwan-LLM](https://github.com/MiuLab/Taiwan-LLM) | 繁中模型 repo；README 提到的 TMLU、TMMLU+、TCEval 可作繁中评测参考（是模型 repo，不是教材） | [S8 Evals 方法论](/zh-cn/stages/s08-evals/) |
 | [iThome 2025〈团队 AI 运维手册：System Prompt 的设计、部署与维护〉](https://ithelp.ithome.com.tw/users/20178160/ironman/8461) | prompt 当作团队资产管理 | [S7 Prompt、structured output 与 workflows](/zh-cn/stages/s07-prompting/) |
 | [iThome 2025〈AI 产品与架构设计之旅：从 0 到 1，再到 Day 2〉](https://ithelp.ithome.com.tw/users/20178352/ironman/8789) | 产品与架构实战 | [S17 产品与 AI UX](/zh-cn/stages/s17-ai-ux/) |

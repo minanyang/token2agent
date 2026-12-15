@@ -422,7 +422,6 @@ word2vec、GloVe 用「一起出现的字意思相近」的原理，为每个字
 ### 中文资源
 
 - [台大 李宏毅 Introduction to GenAI and ML 2025 秋](https://speech.ee.ntu.edu.tw/~hylee/GenAI-ML/2025-fall.php) — 繁中；机器学习与深度学习基础的讲次。
-- [台大 陈缊侬 ADL 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) — 繁中；开头的深度学习基础讲次。
 - [d2l-zh 动手学深度学习](https://github.com/d2l-ai/d2l-zh) — 简中；第 2–5 章（预备知识、线性模型、MLP、深度学习计算）与第 11 章（优化算法）有更多公式与程序。2024 后未更新。
 - [datawhalechina/diy-llm](https://github.com/datawhalechina/diy-llm) — 简中；第 1 章 W&B 实验追踪的操作。
 

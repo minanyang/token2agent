@@ -440,7 +440,6 @@ AI 產品會改變工作的分工方式。有研究嘗試用真實職業任務�
 
 ### 中文資源
 
-- [台大 陳縕儂 ADL 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) — 繁中講課；Human-AI Interaction 講次。
 - [iThome 2025〈AI 產品與架構設計之旅：從 0 到 1，再到 Day 2〉](https://ithelp.ithome.com.tw/users/20178352/ironman/8789) — 繁中；產品與架構實戰（內容未逐篇審閱）。
 - [iThome 2025〈前端工程師的AI應用開發實戰：30天從Prompt到Production〉](https://ithelp.ithome.com.tw/users/20129072/ironman/8834) — 繁中；前端視角（內容未逐篇審閱）。
 

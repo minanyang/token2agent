@@ -43,7 +43,6 @@ The roadmap's courses, books, articles, papers and repos are listed here, each w
 | [NTU Hung-yi Lee, Introduction to Generative AI 2024](https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php) *(in Chinese)* | Videos in Traditional Chinese; explains the principles top-down | [S0 AI Systems Overview](/en/stages/s00-big-picture/) to [S5 Inference and Serving](/en/stages/s05-inference/), [S7 Prompts, Structured Output and Workflows](/en/stages/s07-prompting/), [S16 Security and Governance](/en/stages/s16-security/) |
 | [NTU Hung-yi Lee, Machine Learning Spring 2025](https://speech.ee.ntu.edu.tw/~hylee/ml/2025-spring.php) *(in Chinese)* | AI agents, reasoning, fine-tuning and forgetting, model editing / merging | [S2 Transformers and Decoding](/en/stages/s02-transformer/) to [S4 Post-training and Reasoning](/en/stages/s04-post-training/) |
 | [NTU Hung-yi Lee, Introduction to GenAI and ML Fall 2025](https://speech.ee.ntu.edu.tw/~hylee/GenAI-ML/2025-fall.php) *(in Chinese)* | Includes a lecture on context engineering | [S0 AI Systems Overview](/en/stages/s00-big-picture/), [S11 Context Engineering](/en/stages/s11-context-engineering/) |
-| [NTU Yun-Nung Chen, Applied Deep Learning 2026](https://www.csie.ntu.edu.tw/~miulab/f115-adl/) *(in Chinese)* | Taught in Chinese; RAG, agents, human-AI interaction | [S1 Neural Network Basics](/en/stages/s01-neural-networks/) to [S2 Transformers and Decoding](/en/stages/s02-transformer/), [S9 Retrieval and RAG](/en/stages/s09-rag/), [S17 Product and AI UX](/en/stages/s17-ai-ux/) |
 | [NTHU Hung-Yu Kao, NLP 2026](https://github.com/IKMLab/NTHU_Natural_Language_Processing) *(in Chinese)* | Bilingual Traditional Chinese / English slides and videos | [S1 Neural Network Basics](/en/stages/s01-neural-networks/) to [S4 Post-training and Reasoning](/en/stages/s04-post-training/) |
 
 ## Books and long-form material
@@ -409,7 +408,7 @@ Every paper cited in the chapters' Further reading is listed here.
 
 | Source | What it's for | Chapters |
 |---|---|---|
-| Courses by Hung-yi Lee, Yun-Nung Chen and Hung-Yu Kao *(in Chinese)* | See [University courses](#university-courses) above | — |
+| Courses by Hung-yi Lee and Hung-Yu Kao *(in Chinese)* | See [University courses](#university-courses) above | — |
 | [MiuLab/Taiwan-LLM](https://github.com/MiuLab/Taiwan-LLM) | A Traditional Chinese model repo; TMLU, TMMLU+ and TCEval, mentioned in its README, are references for evaluating in Traditional Chinese (it's a model repo, not teaching material) | [S8 Evals Methodology](/en/stages/s08-evals/) |
 | [iThome 2025: Team AI Operations Handbook: Designing, Deploying and Maintaining System Prompts](https://ithelp.ithome.com.tw/users/20178160/ironman/8461) *(in Chinese)* | Managing prompts as a team asset | [S7 Prompts, Structured Output and Workflows](/en/stages/s07-prompting/) |
 | [iThome 2025: A Journey Through AI Product and Architecture Design: From 0 to 1, Then Day 2](https://ithelp.ithome.com.tw/users/20178352/ironman/8789) *(in Chinese)* | Product and architecture in practice | [S17 Product and AI UX](/en/stages/s17-ai-ux/) |
