@@ -55,7 +55,15 @@ const stages = new Map(
 			return (
 				<section class:list={['part', { optional: part.optional }]}>
 					<h3 class="part-title">
-						{part.label && <span>{part.label}</span>} {part.title[lang]}
+						{part.slug ? (
+							<a href={localizePath(lang, `/${part.slug}/`)}>
+								<span>{part.label}</span> {part.title[lang]}
+							</a>
+						) : (
+							<>
+								{part.label && <span>{part.label}</span>} {part.title[lang]}
+							</>
+						)}
 						{part.optional && <span class="optional-tag">{strings.optionalTag}</span>}
 					</h3>
 					{part.optional && (
@@ -214,6 +222,14 @@ const stages = new Map(
 	.part-title span {
 		color: var(--sl-color-gray-3);
 		font-weight: 400;
+	}
+	/* Links to the part's overview page; looks like the plain title until hovered. */
+	.part-title a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.part-title a:hover {
+		text-decoration: underline;
 	}
 	.part-title .optional-tag {
 		margin-inline-start: 0.4rem;

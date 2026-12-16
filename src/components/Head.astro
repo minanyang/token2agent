@@ -3,6 +3,7 @@
 // The roadmap is a LearningResource, not a Course: Google's Course markup is for instructor-led courses with enrolled
 // students, which a free self-study roadmap isn't.
 import Default from '@astrojs/starlight/components/Head.astro';
+import { parts } from '../data/parts';
 import { pageDates } from '../git-dates';
 import { getStageEntries, localizePath, t, toLang } from '../i18n';
 
@@ -64,12 +65,38 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 			isPartOf: { '@id': course['@id'] },
 		});
 	}
+	// A part's overview page: the part as a unit of the roadmap, with its stages as parts.
+	const overviewOf = parts.find((p) => p.slug && route.id.replace(/^(en|zh-cn)\//, '') === p.slug);
+	if (overviewOf) {
+		const stages = (await getStageEntries(lang)).filter(({ n }) => overviewOf.stages.includes(n));
+		graph.push({
+			'@type': 'LearningResource',
+			name: title,
+			description,
+			url,
+			inLanguage: lang,
+			learningResourceType: 'Unit',
+			isAccessibleForFree: true,
+			license: course.license,
+			author: course.author,
+			...(route.lastUpdated && {
+				datePublished: pageDates(route.entry.filePath)?.published.toISOString(),
+				dateModified: route.lastUpdated.toISOString(),
+			}),
+			hasPart: stages.map(({ entry, href }) => ({ '@type': 'LearningResource', name: entry.data.title, url: `${site}${href}` })),
+			isPartOf: { '@id': course['@id'] },
+		});
+	}
+	// Stage pages sit under their part's overview page (Part VI and the entry group have none).
+	const part = stageMatch && parts.find((p) => p.slug && p.stages.includes(Number(stageMatch[1])));
+	const trail = [
+		{ name: 'Token2Agent', item: home },
+		...(part ? [{ name: `${part.label} ${part.title[lang]}`, item: `${site}${localizePath(lang, `/${part.slug}/`)}` }] : []),
+		{ name: title, item: url },
+	];
 	graph.push({
 		'@type': 'BreadcrumbList',
-		itemListElement: [
-			{ '@type': 'ListItem', position: 1, name: 'Token2Agent', item: home },
-			{ '@type': 'ListItem', position: 2, name: title, item: url },
-		],
+		itemListElement: trail.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
 	});
 }
 
