@@ -137,6 +137,25 @@ data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text
 
 程式逐行讀、把每段文字接起來顯示。最後一個事件之前，通常會有一個帶最終 `usage` 的事件，成本要從那裡算。Anthropic 預設就會送；OpenAI Chat Completions 要在請求裡加 `stream_options: {"include_usage": true}` 才會送。
 
+用官方 SDK 就不必自己解析 SSE。把上面最小呼叫的 `messages.create` 換成官方 Python SDK 的 `messages.stream`，就能邊收邊印：
+
+```python
+with client.messages.stream(
+    model=MODEL,
+    max_tokens=1024,
+    system="你是小林的筆記助理。只根據下面的筆記回答；筆記裡沒有就說不知道。\n<notes>……</notes>",
+    messages=[{"role": "user", "content": "上次設計團隊會議的預算上限是多少？"}],
+) as stream:
+    for text in stream.text_stream:          # 每收到一段文字就印出來
+        print(text, end="", flush=True)
+    final = stream.get_final_message()       # 串流結束後組好的完整回應
+
+print()
+print(final.stop_reason, final.usage.input_tokens, final.usage.output_tokens)
+```
+
+`text_stream` 只給文字片段；`get_final_message()` 回傳和非串流呼叫相同形狀的回應，`usage` 從這裡讀。TypeScript SDK 的對應寫法是 `client.messages.stream({...})`，用 `for await` 逐一讀事件、取出 `text_delta` 的文字，最後 `await stream.finalMessage()` 取完整回應。
+
 兩個常見的坑：
 
 - **串流中途出錯**：HTTP 已經回 200 之後，錯誤可能以一個 `error` 事件出現在串流中間。程式不能只看狀態碼。

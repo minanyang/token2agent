@@ -198,7 +198,7 @@ sidebar:
 
 ### ★ MCP 怎么把工具接出去？
 
-MCP 是一个开放协定：工具提供者写一个 MCP server，任何支持 MCP 的 AI 应用都能接上它，不必每个应用各写一次整合。
+MCP（Model Context Protocol）是让 AI 应用用同一套方式接上外部工具与数据的开放协定：工具提供者写一个 MCP server，任何支持 MCP 的 AI 应用都能接上它，不必每个应用各写一次整合。
 
 **为什么需要。** 3 个 AI 应用各要接 4 个服务（笔记、信件、行事历、文件），各自整合要写 3 × 4 = 12 份程序；有了共同协定，每个应用实践一次 client、每个服务实践一次 server，共 3 + 4 = 7 份。
 
@@ -211,6 +211,43 @@ MCP 是一个开放协定：工具提供者写一个 MCP server，任何支持 M
 它们用 JSON-RPC（一种「方法名称 + 参数 → 结果」的消息格式）沟通。
 
 **接回刚才的来回。** 有了 MCP，第 3 步「你的程序执行工具」变成：client 先用 `tools/list` 向 server 取得工具清单（名称、描述、schema），host 把它放进给模型的 `tools`；模型回 `tool_use` 时，client 对 server 发 `tools/call`（工具名称 + 参数），server 执行后返回结果，host 再包成 `tool_result` 送回模型。模型那一端完全不变，它不知道工具背后是不是 MCP。
+
+接续上面的例子，client 把第 2 步的 `tool_use` 转成一个 `tools/call` 请求。`id` 由 client 自己编号，和模型的 `call_1` 无关；`_meta` 里的协定版本与 client 能力，2026-07-28 版规定每个请求都要带：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "notes_search",
+    "arguments": { "query": "设计团队 预算", "limit": 3 },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "notes-assistant", "version": "0.1.0" },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+Server 用同一个 `id` 返回结果，内容是一串内容区块；host 把其中的文字放进 `tool_result` 的 `content`：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      { "type": "text", "text": "1. 〈2026-10-14 设计团队会议〉：…Q4 改版预算上限 48 万…\n2. 〈设计团队 kickoff〉2026-09-18：预算待财务确认。" }
+    ],
+    "isError": false
+  }
+}
+```
+
+工具执行失败（例如参数格式不对、下游 API 出错）时，server 一样回 `result`，但 `isError: true`，文字写出错在哪，让模型能改参数重试；找不到这个工具、请求格式错误或 server 本身出错，则回 JSON-RPC 的 `error`。字段以 [MCP 规范：Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) 为准。
 
 Server 可以是本地子进程（stdio 传输，必做题用这个）或远程服务（Streamable HTTP 传输）。授权在规范里是选用的；远程 server 需要授权时，规范定义的是 OAuth 流程：一种标准流程，用户同意后，授权服务器发凭证给 client。走 OAuth 时，client 拿到的 token（授权凭证，不是文字 token）只发给这一个 server，server **不可以把它转传给下游服务**：转传等于让下游接受一张不是发给它的凭证，绕过下游自己的授权检查（→ S16 安全与治理）。规范在 2026-07-28 版有大改，见下方展开。
 

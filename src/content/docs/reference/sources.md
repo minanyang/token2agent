@@ -197,6 +197,7 @@ sidebar:
 | [MCP 規範：Architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture) | 架構 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
 | [MCP 規範：Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | 授權 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
 | [MCP 規範：Transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) | 傳輸層 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
+| [MCP 規範：Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) | `tools/list`、`tools/call` 的請求與結果、錯誤回報 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
 | [MCP 規範：Changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) | 版本差異 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
 | [MCP: Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) | 安全實務；會轉到 2026-07-28 版 | [S10 工具與 MCP](/stages/s10-tools-mcp/) |
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | 官方 TS SDK | [S10 工具與 MCP](/stages/s10-tools-mcp/) |

@@ -198,6 +198,7 @@ sidebar:
 | [MCP 规范：Architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture) | 架构 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
 | [MCP 规范：Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | 授权 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
 | [MCP 规范：Transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) | 传输层 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
+| [MCP 规范：Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) | `tools/list`、`tools/call` 的请求与结果、错误回报 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
 | [MCP 规范：Changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) | 版本差异 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
 | [MCP: Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) | 安全实务；会转到 2026-07-28 版 | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | 官方 TS SDK | [S10 工具与 MCP](/zh-cn/stages/s10-tools-mcp/) |

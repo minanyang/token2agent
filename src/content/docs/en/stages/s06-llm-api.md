@@ -137,6 +137,25 @@ data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text
 
 Your code reads line by line and appends each piece of text to the display. Just before the last event there's usually one carrying the final `usage`; compute the cost from that. Anthropic sends it by default; OpenAI Chat Completions sends it only if the request sets `stream_options: {"include_usage": true}`.
 
+With the official SDK you don't parse SSE yourself. Swap `messages.create` in the minimal call above for the official Python SDK's `messages.stream`, and the text prints as it arrives:
+
+```python
+with client.messages.stream(
+    model=MODEL,
+    max_tokens=1024,
+    system="You are Sam's notes assistant. Answer only from the notes below; if the notes don't say, say you don't know.\n<notes>……</notes>",
+    messages=[{"role": "user", "content": "What's the budget cap from the last design team meeting?"}],
+) as stream:
+    for text in stream.text_stream:          # print each piece of text as it arrives
+        print(text, end="", flush=True)
+    final = stream.get_final_message()       # the complete response, assembled after the stream ends
+
+print()
+print(final.stop_reason, final.usage.input_tokens, final.usage.output_tokens)
+```
+
+`text_stream` yields only text pieces; `get_final_message()` returns a response with the same shape as a non-streaming call, and that's where you read `usage`. In the TypeScript SDK the equivalent is `client.messages.stream({...})`: read the events with `for await`, take the text from the `text_delta` events, then `await stream.finalMessage()` for the complete response.
+
 Two common pitfalls:
 
 - **Errors mid-stream**: once the HTTP response has returned 200, an error can still arrive as an `error` event in the middle of the stream. Your code can't rely on the status code alone.

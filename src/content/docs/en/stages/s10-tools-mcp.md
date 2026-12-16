@@ -197,7 +197,7 @@ Repeated improvements on the same tasks may mean descriptions are overfitting th
 
 ### ★ How does MCP connect tools to applications?
 
-MCP is an open protocol: a tool provider writes one MCP server, and any AI application that supports MCP can connect to it, without every application writing its own integration.
+MCP (Model Context Protocol) is an open protocol that lets AI applications connect to external tools and data in one standard way: a tool provider writes one MCP server, and any AI application that supports MCP can connect to it, without every application writing its own integration.
 
 **Why it's needed.** If 3 AI applications each need 4 services (notes, email, calendar, files), separate integrations take 3 × 4 = 12 pieces of code; with a shared protocol, each application implements a client once and each service implements a server once, 3 + 4 = 7 in total.
 
@@ -210,6 +210,43 @@ MCP is an open protocol: a tool provider writes one MCP server, and any AI appli
 They communicate with JSON-RPC (a message format of "method name + parameters → result").
 
 **Back to the round trip.** With MCP, step 3, "your code runs the tool," becomes: the client first gets the tool list (names, descriptions, schemas) from the server with `tools/list`, and the host puts it into the `tools` sent to the model; when the model returns `tool_use`, the client sends `tools/call` (tool name + arguments) to the server, the server runs it and returns the result, and the host wraps it as a `tool_result` and sends it back to the model. Nothing changes on the model's side; it doesn't know whether MCP is behind a tool.
+
+Continuing the example, the client turns the `tool_use` from step 2 into a `tools/call` request. The client numbers the `id` itself; it has nothing to do with the model's `call_1`. Version 2026-07-28 requires every request to carry the protocol version and client capabilities in `_meta`:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "notes_search",
+    "arguments": { "query": "design team budget", "limit": 3 },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "notes-assistant", "version": "0.1.0" },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+The server answers with the same `id`. The result is a list of content blocks; the host puts their text into the `content` of the `tool_result`:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      { "type": "text", "text": "1. \"2026-10-14 Design team meeting\": …Q4 redesign budget capped at $48,000…\n2. \"Design team kickoff\" 2026-09-18: budget pending finance approval." }
+    ],
+    "isError": false
+  }
+}
+```
+
+When the tool itself fails (arguments in the wrong format, a downstream API error), the server still returns a `result`, but with `isError: true` and text saying what went wrong, so the model can fix the arguments and retry. An unknown tool, a malformed request or a server error gets a JSON-RPC `error` instead. The [MCP specification: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) page is authoritative for the fields.
 
 A server can be a local subprocess (stdio transport, used in the core exercise) or a remote service (Streamable HTTP transport). Authorization is optional in the spec; when a remote server needs it, the spec defines an OAuth flow: a standard flow where, once the user consents, an authorization server issues a credential to the client. With OAuth, the token the client gets (an authorization credential, not a text token) is issued for this one server only, and the server **must not pass it on to downstream services**: passing it on means the downstream service accepts a credential that wasn't issued to it, bypassing its own authorization checks (→ S16 Security and Governance). The spec changed substantially in the 2026-07-28 version; see the expandable section below.
 

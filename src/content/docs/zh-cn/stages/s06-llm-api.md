@@ -138,6 +138,25 @@ data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text
 
 程序逐行读、把每段文字接起来显示。最后一个事件之前，通常会有一个带最终 `usage` 的事件，成本要从那里算。Anthropic 默认就会送；OpenAI Chat Completions 要在请求里加 `stream_options: {"include_usage": true}` 才会送。
 
+用官方 SDK 就不必自己解析 SSE。把上面最小调用的 `messages.create` 换成官方 Python SDK 的 `messages.stream`，就能边收边印：
+
+```python
+with client.messages.stream(
+    model=MODEL,
+    max_tokens=1024,
+    system="你是小林的笔记助理。只根据下面的笔记回答；笔记里没有就说不知道。\n<notes>……</notes>",
+    messages=[{"role": "user", "content": "上次设计团队会议的预算上限是多少？"}],
+) as stream:
+    for text in stream.text_stream:          # 每收到一段文字就印出来
+        print(text, end="", flush=True)
+    final = stream.get_final_message()       # 流式结束后组好的完整回应
+
+print()
+print(final.stop_reason, final.usage.input_tokens, final.usage.output_tokens)
+```
+
+`text_stream` 只给文字片段；`get_final_message()` 返回和非流式调用相同形状的回应，`usage` 从这里读。TypeScript SDK 的对应写法是 `client.messages.stream({...})`，用 `for await` 逐一读事件、取出 `text_delta` 的文字，最后 `await stream.finalMessage()` 取完整回应。
+
 两个常见的坑：
 
 - **流式中途出错**：HTTP 已经回 200 之后，错误可能以一个 `error` 事件出现在流式中间。程序不能只看状态码。

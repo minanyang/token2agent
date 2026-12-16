@@ -197,7 +197,7 @@ sidebar:
 
 ### ★ MCP 怎麼把工具接出去？
 
-MCP 是一個開放協定：工具提供者寫一個 MCP server，任何支援 MCP 的 AI 應用都能接上它，不必每個應用各寫一次整合。
+MCP（Model Context Protocol）是讓 AI 應用用同一套方式接上外部工具與資料的開放協定：工具提供者寫一個 MCP server，任何支援 MCP 的 AI 應用都能接上它，不必每個應用各寫一次整合。
 
 **為什麼需要。** 3 個 AI 應用各要接 4 個服務（筆記、信件、行事曆、檔案），各自整合要寫 3 × 4 = 12 份程式；有了共同協定，每個應用實作一次 client、每個服務實作一次 server，共 3 + 4 = 7 份。
 
@@ -210,6 +210,43 @@ MCP 是一個開放協定：工具提供者寫一個 MCP server，任何支援 M
 它們用 JSON-RPC（一種「方法名稱 + 參數 → 結果」的訊息格式）溝通。
 
 **接回剛才的來回。** 有了 MCP，第 3 步「你的程式執行工具」變成：client 先用 `tools/list` 向 server 取得工具清單（名稱、描述、schema），host 把它放進給模型的 `tools`；模型回 `tool_use` 時，client 對 server 發 `tools/call`（工具名稱 + 參數），server 執行後回傳結果，host 再包成 `tool_result` 送回模型。模型那一端完全不變，它不知道工具背後是不是 MCP。
+
+接續上面的例子，client 把第 2 步的 `tool_use` 轉成一個 `tools/call` 請求。`id` 由 client 自己編號，和模型的 `call_1` 無關；`_meta` 裡的協定版本與 client 能力，2026-07-28 版規定每個請求都要帶：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "method": "tools/call",
+  "params": {
+    "name": "notes_search",
+    "arguments": { "query": "設計團隊 預算", "limit": 3 },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": { "name": "notes-assistant", "version": "0.1.0" },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+Server 用同一個 `id` 回傳結果，內容是一串內容區塊；host 把其中的文字放進 `tool_result` 的 `content`：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 7,
+  "result": {
+    "resultType": "complete",
+    "content": [
+      { "type": "text", "text": "1. 〈2026-10-14 設計團隊會議〉：…Q4 改版預算上限 48 萬…\n2. 〈設計團隊 kickoff〉2026-09-18：預算待財務確認。" }
+    ],
+    "isError": false
+  }
+}
+```
+
+工具執行失敗（例如參數格式不對、下游 API 出錯）時，server 一樣回 `result`，但 `isError: true`，文字寫出錯在哪，讓模型能改參數重試；找不到這個工具、請求格式錯誤或 server 本身出錯，則回 JSON-RPC 的 `error`。欄位以 [MCP 規範：Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) 為準。
 
 Server 可以是本機子行程（stdio 傳輸，必做題用這個）或遠端服務（Streamable HTTP 傳輸）。授權在規範裡是選用的；遠端 server 需要授權時，規範定義的是 OAuth 流程：一種標準流程，使用者同意後，授權伺服器發憑證給 client。走 OAuth 時，client 拿到的 token（授權憑證，不是文字 token）只發給這一個 server，server **不可以把它轉傳給下游服務**：轉傳等於讓下游接受一張不是發給它的憑證，繞過下游自己的授權檢查（→ S16 安全與治理）。規範在 2026-07-28 版有大改，見下方展開。
 

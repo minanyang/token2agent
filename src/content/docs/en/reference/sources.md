@@ -197,6 +197,7 @@ API docs, SDKs, libraries, model cards, datasets, and local inference and evalua
 | [MCP specification: Architecture](https://modelcontextprotocol.io/specification/2026-07-28/architecture) | Architecture | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
 | [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | Authorization | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
 | [MCP specification: Transports](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) | Transport layer | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
+| [MCP specification: Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) | Requests and results for `tools/list` and `tools/call`, error reporting | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
 | [MCP specification: Changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) | Differences between versions | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
 | [MCP: Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) | Security practice; redirects to the 2026-07-28 version | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | Official TypeScript SDK | [S10 Tools and MCP](/en/stages/s10-tools-mcp/) |

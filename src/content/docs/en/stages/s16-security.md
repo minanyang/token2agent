@@ -114,7 +114,7 @@ An ASR (attack success rate) of 0 on a fixed set means only that those attacks f
 
 ### ★ How do you make injection harmless?
 
-Since detection can't stop it, restrict data flow in the architecture: even if the model obeys untrusted content, that content can't reach the key parameters of a dangerous action. These two patterns are the most common.
+Since detection can't stop it, you defend against prompt injection in the architecture: restrict data flow so that even if the model obeys untrusted content, that content can't reach the key parameters of a dangerous action, such as an email's recipient. These two patterns are the most common.
 
 **Plan-then-execute.** Before reading any data, settle the plan and its key parameters from the user's words alone. Content read afterward can't change the plan.
 
