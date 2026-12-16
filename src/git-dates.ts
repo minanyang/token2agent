@@ -1,4 +1,5 @@
-// Page dates from git history, shown as "last updated" and emitted as JSON-LD datePublished/dateModified.
+// Page dates from git history, shown as "last updated" and emitted as JSON-LD datePublished/dateModified and as the
+// sitemap's <lastmod>.
 // - published: the commit that added the file.
 // - modified: the newest commit, skipping the ones listed in .date-ignore-revs (link removals, typo fixes and other
 //   edits that don't change what a page teaches), so a page doesn't look fresher than its content is.
@@ -42,4 +43,14 @@ let cache: Map<string, PageDates> | undefined;
 export function pageDates(filePath: string): PageDates | undefined {
 	cache ??= load();
 	return cache.get(filePath);
+}
+
+/** The modified date of the docs page a URL is built from (the sitemap's <lastmod>), or undefined for other routes. */
+export function modifiedForUrl(url: string): Date | undefined {
+	const base = `src/content/docs/${new URL(url).pathname.replace(/^\/|\/$/g, '') || 'index'}`;
+	for (const file of [`${base}.md`, `${base}.mdx`, `${base}/index.md`, `${base}/index.mdx`]) {
+		const dates = pageDates(file);
+		if (dates) return dates.modified;
+	}
+	return undefined;
 }

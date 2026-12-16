@@ -1,8 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
 import { execSync } from 'node:child_process';
 import { toSimplified } from './src/zh-cn.mjs';
+import { modifiedForUrl } from './src/git-dates.ts';
 
 // "Last updated" dates come from git history. Workers Builds checks out a shallow clone, which would stamp every page
 // with the newest commit's date, so fetch the full history first; if that fails, show no dates rather than wrong ones.
@@ -22,6 +24,15 @@ const stage = (n, slug) => ({ slug: `stages/s${String(n).padStart(2, '0')}-${slu
 export default defineConfig({
 	site: 'https://token2agent.com',
 	integrations: [
+		// Replaces the sitemap Starlight adds itself (same i18n config) to add <lastmod>: the page's "last updated" date,
+		// and none when the page has no date, never the build time.
+		sitemap({
+			i18n: { defaultLocale: 'root', locales: { root: 'zh-TW', 'zh-cn': 'zh-CN', en: 'en' } },
+			serialize: (item) => {
+				const modified = fullGitHistory && modifiedForUrl(item.url);
+				return modified ? { ...item, lastmod: modified.toISOString() } : item;
+			},
+		}),
 		starlight({
 			title: {
 				'zh-TW': 'Token2Agent：AI/LLM 學習路線',

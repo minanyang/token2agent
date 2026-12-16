@@ -21,6 +21,7 @@
     "check:zh-cn": "node scripts/zh-cn.mjs --check"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
     "@astrojs/starlight": "^0.42.10",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "astro": "^7.3.6",
