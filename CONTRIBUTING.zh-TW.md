@@ -70,6 +70,7 @@ templates/stage.md   每章頁面的範本與完整撰寫規則
 - **每個概念只首次教一次**：其他章用「（← S2 Transformer 與 decoding）」標出來源章；有變動時更新[概念索引](src/content/docs/reference/concepts.md)。
 - **兩種讀法**：第一次讀的人需要的內容放主線；推導、實作細節與選修主題放進 `<details class="deep">` 或 `<section class="deep-section">`。
 - **實作題只寫規格**：目標、步驟、有數字的驗收標準與提示，不附解答。
+- **「最後更新」代表內容有變**：頁面日期取自最新一次 commit。只修錯字、移除或改連結、不影響教學內容的 commit，請在下一個 commit 把它的 hash 加進 [`.date-ignore-revs`](.date-ignore-revs)。
 
 完整的檢查清單在 [`templates/stage.md`](templates/stage.md) 開頭的註解裡。
 

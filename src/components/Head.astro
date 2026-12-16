@@ -1,6 +1,9 @@
 ---
-// Adds schema.org JSON-LD (course, stage pages as its parts, breadcrumbs) to Starlight's default head.
+// Adds schema.org JSON-LD (the roadmap, stage pages as its parts, breadcrumbs) to Starlight's default head.
+// The roadmap is a LearningResource, not a Course: Google's Course markup is for instructor-led courses with enrolled
+// students, which a free self-study roadmap isn't.
 import Default from '@astrojs/starlight/components/Head.astro';
+import { pageDates } from '../git-dates';
 import { getStageEntries, localizePath, t, toLang } from '../i18n';
 
 const site = 'https://token2agent.com';
@@ -12,9 +15,10 @@ const { title, description } = route.entry.data;
 const url = new URL(Astro.url.pathname, site).href;
 
 const course = {
-	'@type': 'Course',
+	'@type': 'LearningResource',
 	'@id': `${home}#course`,
 	name: t(lang).siteName,
+	learningResourceType: 'Course',
 	url: home,
 	inLanguage: lang,
 	isAccessibleForFree: true,
@@ -53,7 +57,10 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 			license: course.license,
 			author: course.author,
 			position: Number(stageMatch[1]) + 1,
-			...(route.lastUpdated && { dateModified: route.lastUpdated.toISOString() }),
+			...(route.lastUpdated && {
+				datePublished: pageDates(route.entry.filePath)?.published.toISOString(),
+				dateModified: route.lastUpdated.toISOString(),
+			}),
 			isPartOf: { '@id': course['@id'] },
 		});
 	}

@@ -1,0 +1,6 @@
+# Commits that don't count as content updates for a page's "last updated" date (src/git-dates.ts).
+# Add a commit here when it only fixes typos, removes or repoints links, or makes other edits that don't change
+# what a page teaches. One full commit hash per line; text after # is ignored.
+
+b20a26df0c6cca5d82e5bb0ddec3686dddbd36cc # docs: remove the NTU ADL course links
+1db51060624764ea730055d8019f3faef0a98028 # docs: drop the author-check claim from test-run blocks

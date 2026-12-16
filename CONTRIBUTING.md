@@ -83,6 +83,7 @@ Japanese is planned under `/ja/`. If you'd like to help translate, open an issue
 - **Each concept is first taught once.** Other chapters point back with "(← S2 Transformers and Decoding)"; update the [concept index](src/content/docs/reference/concepts.md) when this changes.
 - **Two reading depths.** What a first-time reader needs goes in the main text; derivations, implementation detail and optional topics go in `<details class="deep">` or `<section class="deep-section">`.
 - **Exercises are specs only**: goal, steps, acceptance criteria with numbers, and hints. No solutions.
+- **"Last updated" means the content changed.** A page's date comes from its newest commit. If a commit only fixes typos, removes or repoints links, or otherwise doesn't change what a page teaches, add its hash to [`.date-ignore-revs`](.date-ignore-revs) in a follow-up commit.
 
 The full checklist is in the comment at the top of [`templates/stage.md`](templates/stage.md).
 
