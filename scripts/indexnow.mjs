@@ -5,6 +5,9 @@
 //                             after Workers Builds deploys); all pages when a shared file changed, none when only
 //                             scripts or docs changed
 // The key is public by design; Bing checks it against public/<key>.txt on the site.
+// Brave Search, one of the indexes behind Claude's web search, is not an IndexNow participant and has no API: submit
+// a new chapter or page by hand at https://search.brave.com/submit-url, and link it from a page that is already
+// indexed. Google uses neither; it reads the sitemap.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { sitemapLocs } from './analytics.mjs';
