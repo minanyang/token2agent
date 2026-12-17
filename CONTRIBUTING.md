@@ -47,6 +47,9 @@ node scripts/generate-media.mjs http://127.0.0.1:4322 http://127.0.0.1:9333
 Use `--social-only` for hero GIFs and OG cards, or `--og-only` for static cards alone. The script prints
 temporary QA frame paths.
 
+Every run also generates one OG card per chapter (S0–S19) in each language, in `public/og/`, from the chapter
+page's step line, progress strip and title; `--stages-only` generates just those. Other pages use the site card.
+
 ## Project structure
 
 ```

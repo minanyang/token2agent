@@ -4,6 +4,7 @@
 // The roadmap is a LearningResource, not a Course: Google's Course markup is for instructor-led courses with enrolled
 // students, which a free self-study roadmap isn't.
 import Default from '@astrojs/starlight/components/Head.astro';
+import { existsSync } from 'node:fs';
 import { parts } from '../data/parts';
 import { pageDates } from '../git-dates';
 import { getStageEntries, localizePath, t, toLang } from '../i18n';
@@ -11,9 +12,13 @@ import { getStageEntries, localizePath, t, toLang } from '../i18n';
 const site = 'https://token2agent.com';
 const route = Astro.locals.starlightRoute;
 const lang = toLang(route.lang);
-const socialImage = `${site}/${{ en: 'og-en.png', 'zh-CN': 'og-zh-cn.png', 'zh-TW': 'og.png' }[lang]}`;
 const home = `${site}${localizePath(lang, '/')}`;
 const { title, description } = route.entry.data;
+// Chapter pages have their own card (scripts/generate-media.mjs, public/og/<page id>.png, same 1200×630 size);
+// every other page uses its language's site card.
+const pageCard = `og/${route.id}.png`;
+const hasPageCard = existsSync(`public/${pageCard}`);
+const socialImage = `${site}/${hasPageCard ? pageCard : { en: 'og-en.png', 'zh-CN': 'og-zh-cn.png', 'zh-TW': 'og.png' }[lang]}`;
 const url = new URL(Astro.url.pathname, site).href;
 
 // The author is one entity in every language: declared in full on the About pages (ProfilePage), referenced by
@@ -136,5 +141,5 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 <Default />
 <meta property="og:image" content={socialImage} />
 <meta name="twitter:image" content={socialImage} />
-<meta property="og:image:alt" content={t(lang).siteName} />
+<meta property="og:image:alt" content={hasPageCard ? title : t(lang).siteName} />
 {graph.length > 0 && <script type="application/ld+json" set:html={jsonLd} />}

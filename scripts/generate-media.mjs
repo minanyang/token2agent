@@ -2,21 +2,24 @@
 // Requires ffmpeg and an isolated headless Chrome with remote debugging.
 // Hero GIFs and OG cards share the same composition; only the GIFs animate.
 // Example: node scripts/generate-media.mjs http://127.0.0.1:4322 http://127.0.0.1:9333
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+// --stages-only generates only the per-chapter OG cards (public/og/<page id>.png, S0–S19 in every language), from
+// each chapter page's own step line, progress strip and title. Other pages use the site card (Head.astro).
+import { mkdtemp, mkdir, readdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 
-const [site = 'http://127.0.0.1:4322', chrome = 'http://127.0.0.1:9333'] = process.argv.slice(2).filter(arg => !['--og-only', '--social-only'].includes(arg));
+const [site = 'http://127.0.0.1:4322', chrome = 'http://127.0.0.1:9333'] = process.argv.slice(2).filter(arg => !['--og-only', '--social-only', '--stages-only'].includes(arg));
 const ogOnly = process.argv.includes('--og-only');
 const socialOnly = process.argv.includes('--social-only');
+const stagesOnly = process.argv.includes('--stages-only');
 const run = promisify(execFile);
 const temporary = await mkdtemp(join(tmpdir(), 'token2agent-media-'));
 const root = new URL('../', import.meta.url);
 
-async function openPage(path) {
+async function openPage(path, readySelector = '.t2a-hero') {
 	const target = await (await fetch(`${chrome}/json/new?about:blank`, { method: 'PUT' })).json();
 	const socket = new WebSocket(target.webSocketDebuggerUrl);
 	await new Promise((resolve) => socket.addEventListener('open', resolve, { once: true }));
@@ -43,11 +46,11 @@ async function openPage(path) {
 	await send('Page.navigate', { url: site + path });
 	let ready = false;
 	for (let attempt = 0; attempt < 200 && !ready; attempt++) {
-		try { ready = await evaluate(`!!document.querySelector('.t2a-hero')`); }
+		try { ready = await evaluate(`!!document.querySelector(${JSON.stringify(readySelector)})`); }
 		catch (error) { if (!JSON.stringify(error).includes('context')) throw error; }
 		if (!ready) await new Promise(resolve => setTimeout(resolve, 100));
 	}
-	if (!ready) throw new Error(`Hero did not load: ${site + path}`);
+	if (!ready) throw new Error(`${readySelector} did not load: ${site + path}`);
 	await evaluate('document.fonts.ready');
 	await evaluate(`document.querySelector('astro-dev-toolbar')?.remove()`);
 	return {
@@ -179,7 +182,60 @@ async function roadmapGif(path, locale, theme) {
 	} finally { await page.close(); }
 }
 
+// A chapter's OG card: the brand line, then the page's own step line, progress strip and title, scaled up.
+async function stageCard(path) {
+	const page = await openPage(path, 'h1#_top');
+	try {
+		await page.send('Emulation.setDeviceMetricsOverride', { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+		await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+		await page.evaluate(`(() => {
+			document.documentElement.dataset.theme = 'dark';
+			const card = document.createElement('div'); card.className = 'stage-card';
+			card.append(document.querySelector('.step'), document.querySelector('h1#_top'));
+			const brand = document.createElement('div'); brand.className = 'social-brand';
+			const icon = document.createElement('img'); icon.src = '/favicon.svg';
+			brand.append(icon, document.createTextNode('token2agent.com'));
+			document.body.replaceChildren(brand, card);
+			const style = document.createElement('style');
+			style.textContent = \`
+				html, body { margin:0!important; width:1200px; height:630px; overflow:hidden; }
+				*,*::before,*::after { transition:none!important; animation:none!important; }
+				.social-brand { position:absolute; left:48px; top:42px; display:flex; align-items:center; gap:12px;
+					color:var(--sl-color-gray-2); font:18px var(--__sl-font-mono); }
+				.social-brand img { width:32px; height:32px; }
+				.stage-card { position:absolute; left:48px; right:48px; top:150px; display:grid; gap:36px; }
+				.stage-card .step { gap:24px!important; margin:0!important; }
+				.stage-card .step-line { font-size:26px!important; gap:8px 32px!important; }
+				.stage-card .step-line a { text-decoration:none; }
+				.stage-card .strip { gap:8px!important; }
+				.stage-card .strip li { width:36px!important; height:36px!important; border-radius:6px!important; }
+				.stage-card h1 { margin:0!important; font-size:76px!important; line-height:1.15!important; }
+			\`;
+			document.head.append(style);
+		})()`);
+		await page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map(img => img.decode())])');
+		const errors = await page.evaluate(`[...document.querySelectorAll('.stage-card, .social-brand')]
+			.filter(el => { const r = el.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > 1201 || r.bottom > 631; })
+			.map(el => 'Outside card: ' + el.className)`);
+		if (errors.length) throw new Error(`${path}: ${errors.join('\n')}`);
+		// A 256-colour palette keeps the 60 cards small; the flat dark theme loses nothing visible.
+		const output = new URL(`public/og${path.replace(/\/$/, '')}.png`, root).pathname;
+		await mkdir(new URL('.', `file://${output}`).pathname, { recursive: true });
+		await sharp(await page.screenshot()).png({ palette: true }).toFile(output);
+		console.log(`Generated ${output}`);
+	} finally { await page.close(); }
+}
+
 try {
+	const stages = (await readdir(new URL('src/content/docs/stages/', root))).filter(name => name.endsWith('.md')).sort();
+	for (const prefix of ['', '/zh-cn', '/en']) {
+		for (const name of stages) await stageCard(`${prefix}/stages/${name.replace(/\.md$/, '')}/`);
+	}
+	if (stagesOnly) {
+		await rm(temporary, { recursive: true, force: true });
+		process.exit(0);
+	}
+
 	// zh-cn gets only its OG card: the GIFs are for the READMEs, which have no Simplified Chinese edition.
 	for (const [locale, path] of [['zh', '/'], ['zh-cn', '/zh-cn/'], ['en', '/en/']]) {
 		const cardOnly = ogOnly || locale === 'zh-cn';
