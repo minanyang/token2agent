@@ -1,7 +1,10 @@
 ---
 // Page title. On stage pages (S0–S19) it is preceded by a trace-style step line and a progress strip:
 // one block per stage, filled up to this one, Part I (optional) dashed.
+// Under the title: author, publish date and update date as visible text, from the same source as the JSON-LD dates
+// and the sitemap's <lastmod> (src/git-dates.ts). Extractors and AI fetchers drop the footer and ignore JSON-LD.
 import { parts, stageCount } from '../data/parts';
+import { pageDates } from '../git-dates';
 import { localizePath, t, toLang } from '../i18n';
 
 // Starlight's skip link targets this id (PAGE_TITLE_ID, not exported).
@@ -15,6 +18,14 @@ const n = match ? Number(match[1]) : undefined;
 const part = n === undefined ? undefined : parts.find((p) => p.stages.includes(n));
 const optional = new Set(parts.filter((p) => p.optional).flatMap((p) => p.stages));
 const pad = (i: number) => String(i).padStart(2, '0');
+// Starlight sets lastUpdated only when the build has full git history (astro.config.mjs); no dates rather than wrong ones.
+const published = route.lastUpdated && pageDates(route.entry.filePath)?.published;
+const dates = published && route.lastUpdated && [
+	{ label: strings.published, date: published },
+	{ label: strings.updated, date: route.lastUpdated },
+];
+// Same format as Starlight's "Last updated" footer.
+const formatDate = (date: Date) => date.toLocaleDateString(route.lang, { dateStyle: 'medium', timeZone: 'UTC' });
 ---
 
 {
@@ -50,8 +61,33 @@ const pad = (i: number) => String(i).padStart(2, '0');
 	)
 }
 <h1 id={PAGE_TITLE_ID}>{route.entry.data.title}</h1>
+<p class="page-dates">
+	<span>{strings.byline} <a href={localizePath(lang, '/about/')}>Min-An Yang</a></span>
+	{
+		dates &&
+			dates.map(({ label, date }) => (
+				<span>
+					{label} <time datetime={date.toISOString()}>{formatDate(date)}</time>
+				</span>
+			))
+	}
+</p>
 
 <style>
+	.page-dates {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		margin: 0.5rem 0 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.page-dates a {
+		color: inherit;
+	}
+	.page-dates a:hover {
+		color: var(--sl-color-text-accent);
+	}
 	h1 {
 		margin-top: 1rem;
 		font-size: var(--sl-text-h1);
