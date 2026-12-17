@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import { execSync } from 'node:child_process';
 import { toSimplified } from './src/zh-cn.mjs';
 import { modifiedForUrl } from './src/git-dates.ts';
+import { asideNotesIntegration } from './src/aside-notes.mjs';
 
 // "Last updated" dates come from git history. Workers Builds checks out a shallow clone, which would stamp every page
 // with the newest commit's date, so fetch the full history first; if that fails, show no dates rather than wrong ones.
@@ -147,5 +148,7 @@ export default defineConfig({
 				},
 			].map((group) => ({ ...group, translations: { ...group.translations, 'zh-CN': toSimplified(group.label) } })),
 		}),
+		// After Starlight, so its asides plugin is registered first.
+		asideNotesIntegration(),
 	],
 });
