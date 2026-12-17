@@ -1,7 +1,9 @@
-# Search engines and AI answer tools are welcome; the content is CC BY-NC-SA 4.0.
-# Content signals: https://contentsignals.org (ai-train is intentionally left unset).
+# Search engines, AI answer tools and AI training are all welcome; the content is CC BY-NC-SA 4.0.
+# Allow-all on purpose (decided 2026-12-18): search, AI citation and AI training (ai-train) are allowed, and so is
+# Google-Extended, which the * group covers because nothing here opts out of training.
+# Content signals: https://contentsignals.org
 User-agent: *
-Content-Signal: search=yes, ai-input=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://token2agent.com/sitemap-index.xml
