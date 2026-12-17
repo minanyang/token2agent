@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fullNameIssues, jsonLdIssues, titleWidth } from './check-html.mjs';
+import { fullNameIssues, jsonLdIssues, titleBody, titleWidth } from './check-html.mjs';
 
 const person = { '@type': 'Person', '@id': 'https://token2agent.com/about/#person', name: 'Mian Yang', url: 'https://token2agent.com/about/' };
 const block = (graph) => JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
@@ -24,6 +24,13 @@ test('a reference nobody declares, and a block that does not parse, are problems
 test('CJK characters count double in a title', () => {
 	assert.equal(titleWidth('RAG 教學'), 8);
 	assert.equal(titleWidth('（S6）｜Token2Agent'), 2 + 2 + 2 + 2 + 11);
+});
+
+test('the title width leaves out the site name in every form the site uses', () => {
+	assert.equal(titleBody('RAG 教學（S9）｜Token2Agent'), 'RAG 教學（S9）');
+	assert.equal(titleBody('RAG Tutorial (S9) | Token2Agent'), 'RAG Tutorial (S9)');
+	assert.equal(titleBody('404 | Token2Agent：AI/LLM 學習路線'), '404');
+	assert.equal(titleBody('關於 Token2Agent：作者與內容怎麼做出來｜Token2Agent'), '關於 Token2Agent：作者與內容怎麼做出來');
 });
 
 test('a built file with the full name is a problem, in text or binary contents', () => {
