@@ -140,7 +140,7 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 			const response = new Response(markdown.body, {
 				headers: {
 					'Content-Type': 'text/markdown; charset=utf-8',
-					Link: `<${pathname.replace(/\/?$/, '/')}>; rel="canonical"`,
+					Link: `<${url.origin}${pathname.replace(/\/?$/, '/')}>; rel="canonical"`,
 					Vary: 'Accept',
 				},
 			});
