@@ -12,6 +12,10 @@
 // - Without the cookie, the top `Accept-Language` entry decides: `zh-CN`, `zh-SG` and `zh-Hans*` go to /zh-cn/; other
 //   `zh*`, `*` or no header (most crawlers) stay on zh-TW, so search engines keep indexing the root locale.
 // - Only root-locale pages are redirected; /en/ and /zh-cn/ pages and files (anything with an extension) never are.
+// - A page URL without its trailing slash gets a permanent 308 to the slash form (the canonical one); the assets
+//   binding's own redirect is a temporary 307, which search engines don't take as a canonical signal.
+// - A `.md` file requested directly names its HTML page as canonical, like the negotiated Markdown response.
+// - HTTPS responses carry HSTS (http:// is redirected to https:// by the zone's Always Use HTTPS setting).
 
 type Env = {
 	ASSETS: { fetch(request: Request | URL): Promise<Response> };
@@ -95,6 +99,9 @@ function record(env: Env, request: Request, response: Response, served: string):
 	});
 }
 
+// One day to start; raise to a year (31536000) once every response is confirmed on HTTPS. No includeSubDomains.
+const HSTS = 'max-age=86400';
+
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
 		const { response, served } = await handle(request, env);
@@ -102,7 +109,10 @@ export default {
 		try {
 			record(env, request, response, served);
 		} catch {}
-		return response;
+		if (new URL(request.url).protocol !== 'https:') return response;
+		const secured = new Response(response.body, response);
+		secured.headers.set('Strict-Transport-Security', HSTS);
+		return secured;
 	},
 };
 
@@ -128,6 +138,11 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 		}
 	}
 
+	if (isPage && isRead && !pathname.endsWith('/')) {
+		const response = new Response(null, { status: 308, headers: { Location: `${pathname}/${url.search}` } });
+		return { response, served: 'redirect' };
+	}
+
 	const edition = isRootPage && isRead ? preferredEdition(request) : undefined;
 	if (edition) {
 		const response = new Response(null, {
@@ -138,6 +153,11 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 	}
 
 	const response = await env.ASSETS.fetch(request);
+	if (pathname.endsWith('.md') && response.ok) {
+		const markdown = new Response(response.body, response);
+		markdown.headers.set('Link', `<${url.origin}${pathname.slice(0, -'.md'.length)}/>; rel="canonical"`);
+		return { response: markdown, served: 'file' };
+	}
 	if (!isPage) return { response, served: 'file' };
 	const page = new Response(response.body, response);
 	page.headers.append('Vary', isRootPage ? 'Accept, Accept-Language, Cookie' : 'Accept');
