@@ -7,8 +7,12 @@ English edition rules: templates/translation-en.md.
 
 ```sh
 pnpm build && pnpm check:sources && pnpm check:links && pnpm check:zh-cn   # same gate as CI
-node --test scripts/*.test.mjs                         # script tests (analytics, search console, zh-cn)
+pnpm check:html                                        # JSON-LD and long titles (GitHub Actions, with Lighthouse)
+node --test scripts/*.test.mjs                         # script tests (analytics, search console, zh-cn, html)
 ```
+
+After each production deploy, `pnpm deploy:ci` runs `scripts/smoke.mjs` against the live site; a failure there
+means the deploy is live but broken (missing server-rendered text, a wrong redirect or status).
 
 ## Rules not obvious from the code
 

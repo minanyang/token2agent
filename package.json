@@ -13,10 +13,12 @@
     "check:sources": "node scripts/check-sources.mjs",
     "deploy": "astro build && wrangler deploy",
     "check:links": "node scripts/check-links.mjs",
+    "check:html": "node scripts/check-html.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "analytics": "node scripts/analytics.mjs",
     "search-console": "node scripts/search-console.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "deploy:ci": "wrangler deploy && (node scripts/indexnow.mjs --changed || true)",
+    "deploy:ci": "wrangler deploy && (node scripts/indexnow.mjs --changed || true) && node scripts/smoke.mjs",
     "zh-cn": "node scripts/zh-cn.mjs",
     "check:zh-cn": "node scripts/zh-cn.mjs --check"
   },

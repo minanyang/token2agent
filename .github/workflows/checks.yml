@@ -1,0 +1,25 @@
+# Checks that need a browser or aren't in the Workers Builds gate yet: built-page metadata (check:html) and a
+# Lighthouse lab budget (lighthouserc.json) on the home page, the longest chapter (S9) and a part overview page.
+# Deploys don't wait for this; Workers Builds runs its own build gate (see AGENTS.md).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  built-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Page dates come from git history (src/git-dates.ts).
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm check:html
+      - run: npx --yes @lhci/cli@0.17.0 autorun
