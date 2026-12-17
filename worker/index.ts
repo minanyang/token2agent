@@ -13,7 +13,8 @@
 //   `zh*`, `*` or no header (most crawlers) stay on zh-TW, so search engines keep indexing the root locale.
 // - Only root-locale pages are redirected; /en/ and /zh-cn/ pages and files (anything with an extension) never are.
 // - A page URL without its trailing slash gets a permanent 308 to the slash form (the canonical one); the assets
-//   binding's own redirect is a temporary 307, which search engines don't take as a canonical signal.
+//   binding's own redirect is a temporary 307, which search engines don't take as a canonical signal. A page served
+//   from a file without the slash (/404 from dist/404.html) is left alone.
 // - A path starting with `//` or containing `\` gets a 308 to its collapsed form. Every Location the Worker sets is an
 //   absolute URL on the request's own origin.
 // - A `.md` file requested directly names its HTML page as canonical, like the negotiated Markdown response.
@@ -147,9 +148,14 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 		}
 	}
 
+	// A file page such as /404 (dist/404.html) is served without the slash, and the assets binding would 307 /404/
+	// back to /404, so only redirect when the slashless URL isn't a file. The probe runs only for slashless pages.
 	if (isPage && isRead && !pathname.endsWith('/')) {
-		const response = new Response(null, { status: 308, headers: { Location: `${url.origin}${pathname}/${url.search}` } });
-		return { response, served: 'redirect' };
+		const file = await env.ASSETS.fetch(new Request(url, { method: 'HEAD', redirect: 'manual' }));
+		if (!file.ok) {
+			const response = new Response(null, { status: 308, headers: { Location: `${url.origin}${pathname}/${url.search}` } });
+			return { response, served: 'redirect' };
+		}
 	}
 
 	const edition = isRootPage && isRead ? preferredEdition(request) : undefined;
