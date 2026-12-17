@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Extraction canary: not linked from the site. Each code word sits in a different kind of markup, so which ones a
+     fetcher reports shows what it keeps. Items 3 and 5 copy the site's 淺顯-mode deep sections and its callouts. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Extraction test page | Token2Agent</title>
+		<style>
+			.deep-section:not(.is-open) > :not(:first-child) {
+				display: none;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<h1>Extraction test page</h1>
+			<p>This page checks which parts of a web page different readers keep. Each item below holds one code word.</p>
+			<p>Code 1, plain paragraph: amber-falcon.</p>
+			<p>Code 2, set by JavaScript after load: <span id="code-2">decoy-lantern</span>.</p>
+			<section class="deep-section">
+				<h2>A collapsed section</h2>
+				<p>Code 3, hidden by a stylesheet class: copper-ibis.</p>
+			</section>
+			<aside>
+				<p>Code 4, inside an aside element: denim-kestrel.</p>
+			</aside>
+			<div role="note">
+				<p>Code 5, inside a note callout: ember-osprey.</p>
+			</div>
+			<div role="tabpanel" hidden>
+				<p>Code 6, inside a hidden tab panel: flint-plover.</p>
+			</div>
+			<details>
+				<summary>Code 7</summary>
+				<p>Code 7, inside a collapsed details element: garnet-wren.</p>
+			</details>
+		</main>
+		<script>
+			document.getElementById('code-2').textContent = 'cobalt-heron';
+		</script>
+	</body>
+</html>
