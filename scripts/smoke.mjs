@@ -2,10 +2,13 @@
 // - key pages return 200 with exactly one canonical link and contain their first paragraph from the build (dist/),
 //   so the text is in the server HTML rather than added by JavaScript;
 // - a page URL without its trailing slash gets a 308 to the slash form, and http:// redirects to https://;
+// - `//example.com/x` and `/\example.com/x` redirect within the site, not to example.com;
 // - an unknown URL returns 404, and robots.txt names the sitemap.
 // Usage: pnpm build && node scripts/smoke.mjs [base URL, default https://token2agent.com]
 // Retries for about 30 seconds, since a new deploy can take a moment to reach every location.
 import { readFileSync } from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import { pathToFileURL } from 'node:url';
 
 const PAGES = ['/', '/stages/s09-rag/', '/en/stages/s09-rag/'];
@@ -23,9 +26,24 @@ export function firstParagraph(html) {
 	return [...content.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1])).find((p) => p.length >= 40);
 }
 
+// fetch() and new URL() turn `\` into `/` and resolve `//host` off-site, so this sends the path as it is.
+function raw(base, path) {
+	const { protocol, hostname, port } = new URL(base);
+	return new Promise((resolve, reject) => {
+		const request = (protocol === 'https:' ? https : http).request({ hostname, port, path, timeout: 15000 }, (res) => {
+			res.resume();
+			resolve({ status: res.statusCode, location: res.headers.location });
+		});
+		request.on('timeout', () => request.destroy(new Error(`${path}: timed out`)));
+		request.on('error', reject);
+		request.end();
+	});
+}
+
 async function problems(base) {
 	const found = [];
 	const get = (path, init) => fetch(new URL(path, base), { redirect: 'manual', signal: AbortSignal.timeout(15000), ...init });
+	const { origin } = new URL(base);
 
 	for (const path of PAGES) {
 		const res = await get(path);
@@ -42,8 +60,14 @@ async function problems(base) {
 	}
 
 	const slashless = await get('/stages/s09-rag?smoke=1');
-	if (slashless.status !== 308 || slashless.headers.get('location') !== '/stages/s09-rag/?smoke=1')
+	if (slashless.status !== 308 || slashless.headers.get('location') !== `${origin}/stages/s09-rag/?smoke=1`)
 		found.push(`/stages/s09-rag?smoke=1: expected 308 to the slash form, got ${slashless.status} ${slashless.headers.get('location')}`);
+
+	for (const path of ['//example.com/x', '/\\example.com/x']) {
+		const { status, location } = await raw(base, path);
+		if (status < 300 || status > 399 || !location?.startsWith(`${origin}/`))
+			found.push(`${path}: expected a redirect within ${origin}, got ${status} ${location}`);
+	}
 
 	const missing = await get('/no-such-page-smoke-check/');
 	if (missing.status !== 404) found.push(`unknown URL: status ${missing.status}, expected 404`);

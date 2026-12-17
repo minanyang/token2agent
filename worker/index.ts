@@ -14,6 +14,8 @@
 // - Only root-locale pages are redirected; /en/ and /zh-cn/ pages and files (anything with an extension) never are.
 // - A page URL without its trailing slash gets a permanent 308 to the slash form (the canonical one); the assets
 //   binding's own redirect is a temporary 307, which search engines don't take as a canonical signal.
+// - A path starting with `//` or containing `\` gets a 308 to its collapsed form. Every Location the Worker sets is an
+//   absolute URL on the request's own origin.
 // - A `.md` file requested directly names its HTML page as canonical, like the negotiated Markdown response.
 // - HTTPS responses carry HSTS (http:// is redirected to https:// by the zone's Always Use HTTPS setting).
 
@@ -124,6 +126,13 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 	const isRootPage = isPage && !/^\/(en|zh-cn)(\/|$)/.test(pathname);
 	const isRead = request.method === 'GET' || request.method === 'HEAD';
 
+	// The Worker gets `//host/x` and `/\host/x` unnormalised. As a relative Location, or resolved against the origin,
+	// such a path points to another host, so collapse its slashes before any of the code below builds a URL from it.
+	if (pathname.startsWith('//') || pathname.includes('\\')) {
+		const location = `${url.origin}${pathname.replace(/[\\/]+/g, '/')}${url.search}`;
+		return { response: new Response(null, { status: 308, headers: { Location: location } }), served: 'redirect' };
+	}
+
 	if (isPage && isRead && wantsMarkdown(request)) {
 		const markdown = await env.ASSETS.fetch(new URL(markdownPath(pathname), url));
 		if (markdown.ok) {
@@ -139,7 +148,7 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 	}
 
 	if (isPage && isRead && !pathname.endsWith('/')) {
-		const response = new Response(null, { status: 308, headers: { Location: `${pathname}/${url.search}` } });
+		const response = new Response(null, { status: 308, headers: { Location: `${url.origin}${pathname}/${url.search}` } });
 		return { response, served: 'redirect' };
 	}
 
@@ -147,7 +156,7 @@ async function handle(request: Request, env: Env): Promise<{ response: Response;
 	if (edition) {
 		const response = new Response(null, {
 			status: 302,
-			headers: { Location: `${edition}${pathname}${url.search}`, Vary: 'Accept, Accept-Language, Cookie' },
+			headers: { Location: `${url.origin}${edition}${pathname}${url.search}`, Vary: 'Accept, Accept-Language, Cookie' },
 		});
 		return { response, served: 'redirect' };
 	}
