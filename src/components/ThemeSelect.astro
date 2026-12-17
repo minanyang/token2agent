@@ -72,24 +72,77 @@ const clientStrings = {
 		button.addEventListener('click', () => choose(button.dataset.depth === 'deep' ? 'deep' : 'simple'));
 	}
 	// Each deep section keeps its heading visible in 淺顯 mode; its notice button opens just that section.
+	const noticeButtons = new Map<Element, HTMLButtonElement>();
+	function setSectionOpen(section: Element, open: boolean): void {
+		section.classList.toggle('is-open', open);
+		const button = noticeButtons.get(section);
+		if (!button) return;
+		button.textContent = open ? strings.deepCollapse : strings.deepExpand;
+		button.setAttribute('aria-expanded', String(open));
+	}
 	for (const section of document.querySelectorAll('.deep-section')) {
 		const notice = document.createElement('p');
 		notice.className = 'deep-notice';
 		notice.textContent = strings.deepNotice;
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.textContent = strings.deepExpand;
 		button.setAttribute('aria-expanded', 'false');
-		button.addEventListener('click', () => {
-			const open = section.classList.toggle('is-open');
-			button.textContent = open ? strings.deepCollapse : strings.deepExpand;
-			button.setAttribute('aria-expanded', String(open));
-		});
+		button.addEventListener('click', () => setSectionOpen(section, !section.classList.contains('is-open')));
+		noticeButtons.set(section, button);
+		setSectionOpen(section, false);
 		notice.append(button);
 		section.firstElementChild?.after(notice);
 	}
 
 	apply(load());
+
+	// Links into a hidden deep section open it: a #heading anchor (from other pages and the roadmap) and a text
+	// fragment (#:~:text=…, used by Google's "Read more" links) would otherwise land on hidden text. The URL is left
+	// as it is. Collapsed <details> need nothing: browsers open those for fragments themselves.
+	const closedSections = () =>
+		document.documentElement.dataset.depth === 'deep'
+			? []
+			: [...noticeButtons.keys()].filter((section) => !section.classList.contains('is-open'));
+
+	function openHashTarget(): void {
+		let id = location.hash.slice(1);
+		try {
+			id = decodeURIComponent(id);
+		} catch {}
+		const target = id ? document.getElementById(id) : null;
+		const section = target?.closest('.deep-section');
+		if (!target || !section || !closedSections().includes(section)) return;
+		setSectionOpen(section, true);
+		target.scrollIntoView();
+	}
+
+	// Browsers strip the text directive from `location`, but the navigation entry keeps the URL as requested.
+	function openTextFragmentTargets(): void {
+		const requested = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.name;
+		const directive = requested?.split(':~:')[1];
+		if (!directive) return;
+		const normalize = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+		// text=[prefix-,]start[,end][,-suffix]; a literal "-" or "," inside a term is percent-encoded.
+		const starts = directive
+			.split('&')
+			.filter((part) => part.startsWith('text='))
+			.map((part) => part.slice(5).split(',').find((term) => !term.endsWith('-') && !term.startsWith('-')))
+			.flatMap((term) => {
+				try {
+					return term ? [normalize(decodeURIComponent(term))] : [];
+				} catch {
+					return [];
+				}
+			});
+		for (const section of closedSections()) {
+			const text = normalize(section.textContent ?? '');
+			if (starts.some((start) => text.includes(start))) setSectionOpen(section, true);
+		}
+	}
+
+	openTextFragmentTargets();
+	openHashTarget();
+	addEventListener('hashchange', openHashTarget);
 
 	// Theme: Starlight's ThemeProvider sets data-theme before paint (stored choice, else the system setting).
 	// The toggle stores an explicit choice under Starlight's key; with no stored choice, follow the system.
