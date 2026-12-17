@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jsonLdIssues, titleWidth } from './check-html.mjs';
+import { fullNameIssues, jsonLdIssues, titleWidth } from './check-html.mjs';
 
-const person = { '@type': 'Person', '@id': 'https://token2agent.com/about/#person', name: 'Min-An Yang', url: 'https://token2agent.com/about/' };
+const person = { '@type': 'Person', '@id': 'https://token2agent.com/about/#person', name: 'Mian Yang', url: 'https://token2agent.com/about/' };
 const block = (graph) => JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 
 test('a reference resolves when another page declares the entity in full', () => {
@@ -24,4 +24,13 @@ test('a reference nobody declares, and a block that does not parse, are problems
 test('CJK characters count double in a title', () => {
 	assert.equal(titleWidth('RAG 教學'), 8);
 	assert.equal(titleWidth('（S6）｜Token2Agent'), 2 + 2 + 2 + 2 + 11);
+});
+
+test('a built file with the full name is a problem, in text or binary contents', () => {
+	const files = new Map([
+		['dist/about/index.html', '<a href="/about/">Mian Yang</a>'],
+		['dist/en/about.md', 'Maintained by Min-An Yang.'],
+		['dist/og/card.png', Buffer.from('\x89PNG Min-An')],
+	]);
+	assert.deepEqual(fullNameIssues(files), ['dist/en/about.md: contains "Min-An"', 'dist/og/card.png: contains "Min-An"']);
 });

@@ -1,6 +1,8 @@
-// Checks the built pages' head metadata.
+// Checks the built site: the pages' head metadata, and every file for the author's full name.
 // - Fails when a JSON-LD block doesn't parse, or when a node that only references an entity ({ @id } plus @type,
 //   name or url) points to an @id that no page declares in full.
+// - Fails when any built file contains the author's full legal name: the site names the author "Mian Yang"
+//   (decided 2026-12-18). Only the LICENSE files in the repo carry the full name.
 // - Warns (never fails) about long <title>s: past about 60 Latin or 30 CJK characters search results usually
 //   truncate them. Google sets no limit, so this is a heuristic.
 // Usage: pnpm build && node scripts/check-html.mjs
@@ -10,6 +12,7 @@ import { pathToFileURL } from 'node:url';
 
 const REFERENCE_KEYS = new Set(['@id', '@type', 'name', 'url']);
 export const TITLE_WIDTH_LIMIT = 60;
+export const FULL_NAME = 'Min-An';
 
 function* nodes(value) {
 	if (Array.isArray(value)) for (const item of value) yield* nodes(item);
@@ -46,6 +49,13 @@ export function jsonLdIssues(pages) {
 	return issues;
 }
 
+/** Problems from built files that contain the full name: `files` yields [path, contents (string or Buffer)]. */
+export function fullNameIssues(files) {
+	const issues = [];
+	for (const [path, content] of files) if (content.includes(FULL_NAME)) issues.push(`${path}: contains "${FULL_NAME}"`);
+	return issues;
+}
+
 /** Display width of a title: CJK characters and full-width punctuation count 2, everything else 1. */
 export function titleWidth(title) {
 	return [...title].reduce((width, char) => width + (/[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(char) ? 2 : 1), 0);
@@ -58,22 +68,25 @@ export function main(dist = 'dist') {
 	const walk = (dir) =>
 		readdirSync(dir).flatMap((name) => {
 			const path = join(dir, name);
-			return statSync(path).isDirectory() ? walk(path) : name.endsWith('.html') ? [path] : [];
+			return statSync(path).isDirectory() ? walk(path) : [path];
 		});
+	const files = walk(dist);
 	const pages = new Map();
 	const longTitles = [];
-	for (const file of walk(dist)) {
+	for (const file of files.filter((f) => f.endsWith('.html'))) {
 		const html = readFileSync(file, 'utf8');
 		const route = '/' + file.slice(dist.length + 1).replace(/index\.html$/, '');
 		pages.set(route, [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]));
 		const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
 		if (titleWidth(title) > TITLE_WIDTH_LIMIT) longTitles.push(`${route}: ${title} (width ${titleWidth(title)})`);
 	}
-	const issues = jsonLdIssues(pages);
+	const issues = [...jsonLdIssues(pages), ...fullNameIssues((function* () {
+		for (const file of files) yield [file, readFileSync(file)];
+	})())];
 	for (const line of longTitles) console.log(`warning: long title ${line}`);
 	for (const issue of issues) console.log(issue);
 	const blocks = [...pages.values()].reduce((sum, b) => sum + b.length, 0);
-	console.log(`${pages.size} pages, ${blocks} JSON-LD blocks checked, ${issues.length} problems, ${longTitles.length} long titles`);
+	console.log(`${pages.size} pages, ${blocks} JSON-LD blocks and ${files.length} files checked, ${issues.length} problems, ${longTitles.length} long titles`);
 	return issues.length ? 1 : 0;
 }
 
