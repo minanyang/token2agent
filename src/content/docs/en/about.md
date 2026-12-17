@@ -10,7 +10,7 @@ sidebar:
 
 ## Who wrote it?
 
-Token2Agent is planned and maintained by Min-An Yang (GitHub: minanyang), a software engineer. The roadmap turns the order, examples and exercises the author put together while learning LLM application and agent development into lectures. The site's source and its full change history are public in the [GitHub repo](https://github.com/minanyang/token2agent).
+Token2Agent is planned and maintained by Mian Yang (GitHub: minanyang), a software engineer. The roadmap turns the order, examples and exercises the author put together while learning LLM application and agent development into lectures. The site's source and its full change history are public in the [GitHub repo](https://github.com/minanyang/token2agent).
 
 ## How is the content made?
 

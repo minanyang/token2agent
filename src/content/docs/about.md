@@ -10,7 +10,7 @@ sidebar:
 
 ## 誰寫的？
 
-Token2Agent 由 Min-An Yang（GitHub：minanyang）規劃與維護。作者是軟體工程師，這份路線是把自己學 LLM 應用與 agent 開發時整理的順序、例子與練習寫成講義。網站原始碼與所有修改紀錄都公開在 [GitHub repo](https://github.com/minanyang/token2agent)。
+Token2Agent 由 Mian Yang（GitHub：minanyang）規劃與維護。作者是軟體工程師，這份路線是把自己學 LLM 應用與 agent 開發時整理的順序、例子與練習寫成講義。網站原始碼與所有修改紀錄都公開在 [GitHub repo](https://github.com/minanyang/token2agent)。
 
 ## 內容怎麼做出來？
 

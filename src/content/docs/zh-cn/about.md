@@ -11,7 +11,7 @@ sidebar:
 
 ## 谁写的？
 
-Token2Agent 由 Min-An Yang（GitHub：minanyang）规划与维护。作者是软件工程师，这份路线是把自己学 LLM 应用与 agent 开发时整理的顺序、例子与练习写成讲义。网站源代码与所有修改记录都公开在 [GitHub repo](https://github.com/minanyang/token2agent)。
+Token2Agent 由 Mian Yang（GitHub：minanyang）规划与维护。作者是软件工程师，这份路线是把自己学 LLM 应用与 agent 开发时整理的顺序、例子与练习写成讲义。网站源代码与所有修改记录都公开在 [GitHub repo](https://github.com/minanyang/token2agent)。
 
 ## 内容怎么做出来？
 
