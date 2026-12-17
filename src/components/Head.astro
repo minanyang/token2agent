@@ -1,5 +1,6 @@
 ---
-// Adds schema.org JSON-LD (the roadmap, stage pages as its parts, breadcrumbs) to Starlight's default head.
+// Adds schema.org JSON-LD (the roadmap, stage pages as its parts, the author's profile, breadcrumbs) to Starlight's
+// default head.
 // The roadmap is a LearningResource, not a Course: Google's Course markup is for instructor-led courses with enrolled
 // students, which a free self-study roadmap isn't.
 import Default from '@astrojs/starlight/components/Head.astro';
@@ -15,6 +16,10 @@ const home = `${site}${localizePath(lang, '/')}`;
 const { title, description } = route.entry.data;
 const url = new URL(Astro.url.pathname, site).href;
 
+// The author is one entity in every language: declared in full on the About pages (ProfilePage), referenced by
+// @id with type, name and url everywhere else.
+const person = { '@type': 'Person', '@id': `${site}/about/#person`, name: 'Min-An Yang', url: `${site}/about/` };
+
 const course = {
 	'@type': 'LearningResource',
 	'@id': `${home}#course`,
@@ -24,8 +29,9 @@ const course = {
 	inLanguage: lang,
 	isAccessibleForFree: true,
 	license: 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-	author: { '@type': 'Person', name: 'Min-An Yang', url: 'https://github.com/minanyang' },
+	author: person,
 };
+const courseRef = { '@type': course['@type'], '@id': course['@id'], name: course.name, url: course.url };
 
 const stageMatch = route.id.match(/^(?:en\/|zh-cn\/)?stages\/s(\d+)-/);
 const graph: Record<string, unknown>[] = [];
@@ -33,7 +39,9 @@ const graph: Record<string, unknown>[] = [];
 if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 	const stages = await getStageEntries(lang);
 	graph.push(
-		{ '@type': 'WebSite', '@id': `${home}#website`, name: 'Token2Agent', url: home, inLanguage: lang },
+		// One site name everywhere ("Token2Agent", also og:site_name and the <title> suffix); the localized long
+		// name is the alternate.
+		{ '@type': 'WebSite', '@id': `${home}#website`, name: 'Token2Agent', alternateName: route.siteTitle, url: home, inLanguage: lang },
 		{
 			...course,
 			description,
@@ -62,7 +70,7 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 				datePublished: pageDates(route.entry.filePath)?.published.toISOString(),
 				dateModified: route.lastUpdated.toISOString(),
 			}),
-			isPartOf: { '@id': course['@id'] },
+			isPartOf: courseRef,
 		});
 	}
 	// A part's overview page: the part as a unit of the roadmap, with its stages as parts.
@@ -84,27 +92,49 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 				dateModified: route.lastUpdated.toISOString(),
 			}),
 			hasPart: stages.map(({ entry, href }) => ({ '@type': 'LearningResource', name: entry.data.title, url: `${site}${href}` })),
-			isPartOf: { '@id': course['@id'] },
+			isPartOf: courseRef,
 		});
 	}
-	// Stage pages sit under their part's overview page (Part VI and the entry group have none).
+	if (/^(?:en\/|zh-cn\/)?about$/.test(route.id)) {
+		graph.push({
+			'@type': 'ProfilePage',
+			'@id': `${url}#profilepage`,
+			url,
+			name: title,
+			inLanguage: lang,
+			...(route.lastUpdated && {
+				dateCreated: pageDates(route.entry.filePath)?.published.toISOString(),
+				dateModified: route.lastUpdated.toISOString(),
+			}),
+			// The About page names the GitHub account (minanyang) in its first paragraph.
+			mainEntity: { ...person, sameAs: ['https://github.com/minanyang'] },
+		});
+	}
+	// Breadcrumbs only where the page shows one: a stage page's step line links its part's overview page
+	// (PageTitle.astro). Part VI and the entry group have no overview page, so no visible trail.
 	const part = stageMatch && parts.find((p) => p.slug && p.stages.includes(Number(stageMatch[1])));
-	const trail = [
-		{ name: 'Token2Agent', item: home },
-		...(part ? [{ name: `${part.label} ${part.title[lang]}`, item: `${site}${localizePath(lang, `/${part.slug}/`)}` }] : []),
-		{ name: title, item: url },
-	];
-	graph.push({
-		'@type': 'BreadcrumbList',
-		itemListElement: trail.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
-	});
+	if (part) {
+		const trail = [
+			{ name: 'Token2Agent', item: home },
+			{ name: `${part.label} ${part.title[lang]}`, item: `${site}${localizePath(lang, `/${part.slug}/`)}` },
+			{ name: title, item: url },
+		];
+		graph.push({
+			'@type': 'BreadcrumbList',
+			itemListElement: trail.map((crumb, i) => ({ '@type': 'ListItem', position: i + 1, ...crumb })),
+		});
+	}
 }
 
-const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+// Escaped so a title containing `</script>` can't end the block; the JSON value is unchanged.
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
+	.replace(/</g, '\\u003c')
+	.replace(/>/g, '\\u003e')
+	.replace(/&/g, '\\u0026');
 ---
 
 <Default />
 <meta property="og:image" content={socialImage} />
 <meta name="twitter:image" content={socialImage} />
 <meta property="og:image:alt" content={t(lang).siteName} />
-<script type="application/ld+json" set:html={jsonLd} />
+{graph.length > 0 && <script type="application/ld+json" set:html={jsonLd} />}
