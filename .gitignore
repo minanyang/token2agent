@@ -28,3 +28,6 @@ pnpm-debug.log*
 
 # generated analytics reports (scripts/analytics.mjs)
 reports/
+
+# Lighthouse CI output (lighthouserc.json)
+.lighthouseci/
