@@ -6,7 +6,7 @@
 import Default from '@astrojs/starlight/components/Head.astro';
 import { existsSync } from 'node:fs';
 import { parts } from '../data/parts';
-import { pageDates } from '../git-dates';
+import { pageDates, toTaipeiISO } from '../git-dates';
 import { getStageEntries, localizePath, t, toLang } from '../i18n';
 
 const site = 'https://token2agent.com';
@@ -20,6 +20,7 @@ const pageCard = `og/${route.id}.png`;
 const hasPageCard = existsSync(`public/${pageCard}`);
 const socialImage = `${site}/${hasPageCard ? pageCard : { en: 'og-en.png', 'zh-CN': 'og-zh-cn.png', 'zh-TW': 'og.png' }[lang]}`;
 const url = new URL(Astro.url.pathname, site).href;
+const published = pageDates(route.entry.filePath)?.published;
 
 // The author is one entity in every language: declared in full on the About pages (ProfilePage), referenced by
 // @id with type, name and url everywhere else.
@@ -72,8 +73,8 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 			author: course.author,
 			position: Number(stageMatch[1]) + 1,
 			...(route.lastUpdated && {
-				datePublished: pageDates(route.entry.filePath)?.published.toISOString(),
-				dateModified: route.lastUpdated.toISOString(),
+				datePublished: published && toTaipeiISO(published),
+				dateModified: toTaipeiISO(route.lastUpdated),
 			}),
 			isPartOf: courseRef,
 		});
@@ -93,8 +94,8 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 			license: course.license,
 			author: course.author,
 			...(route.lastUpdated && {
-				datePublished: pageDates(route.entry.filePath)?.published.toISOString(),
-				dateModified: route.lastUpdated.toISOString(),
+				datePublished: published && toTaipeiISO(published),
+				dateModified: toTaipeiISO(route.lastUpdated),
 			}),
 			hasPart: stages.map(({ entry, href }) => ({ '@type': 'LearningResource', name: entry.data.title, url: `${site}${href}` })),
 			isPartOf: courseRef,
@@ -108,8 +109,8 @@ if (route.id === '' || route.id === 'en' || route.id === 'zh-cn') {
 			name: title,
 			inLanguage: lang,
 			...(route.lastUpdated && {
-				dateCreated: pageDates(route.entry.filePath)?.published.toISOString(),
-				dateModified: route.lastUpdated.toISOString(),
+				dateCreated: published && toTaipeiISO(published),
+				dateModified: toTaipeiISO(route.lastUpdated),
 			}),
 			// The About page names the GitHub account (minanyang) in its first paragraph.
 			mainEntity: { ...person, sameAs: ['https://github.com/minanyang'] },

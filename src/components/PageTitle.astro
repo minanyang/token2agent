@@ -3,8 +3,9 @@
 // one block per stage, filled up to this one, Part I (optional) dashed.
 // Under the title: author, publish date and update date as visible text, from the same source as the JSON-LD dates
 // and the sitemap's <lastmod> (src/git-dates.ts). Extractors and AI fetchers drop the footer and ignore JSON-LD.
+// Dates are in Taiwan time for every locale, like the footer's "Last updated" (LastUpdated.astro); see src/git-dates.ts.
 import { parts, stageCount } from '../data/parts';
-import { pageDates } from '../git-dates';
+import { formatDate, pageDates, toTaipeiISO } from '../git-dates';
 import { localizePath, t, toLang } from '../i18n';
 
 // Starlight's skip link targets this id (PAGE_TITLE_ID, not exported).
@@ -24,8 +25,6 @@ const dates = published && route.lastUpdated && [
 	{ label: strings.published, date: published },
 	{ label: strings.updated, date: route.lastUpdated },
 ];
-// Same format as Starlight's "Last updated" footer.
-const formatDate = (date: Date) => date.toLocaleDateString(route.lang, { dateStyle: 'medium', timeZone: 'UTC' });
 ---
 
 {
@@ -67,7 +66,7 @@ const formatDate = (date: Date) => date.toLocaleDateString(route.lang, { dateSty
 		dates &&
 			dates.map(({ label, date }) => (
 				<span>
-					{label} <time datetime={date.toISOString()}>{formatDate(date)}</time>
+					{label} <time datetime={toTaipeiISO(date)}>{formatDate(date, route.lang)}</time>
 				</span>
 			))
 	}

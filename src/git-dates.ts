@@ -3,6 +3,9 @@
 // - published: the commit that added the file.
 // - modified: the newest commit, skipping the ones listed in .date-ignore-revs (link removals, typo fixes and other
 //   edits that don't change what a page teaches), so a page doesn't look fresher than its content is.
+// Every locale shows the dates in Taiwan time (decided 2026-12-18), and JSON-LD and <time datetime> use the +08:00
+// offset so their date part is the date shown: a commit at 2026-11-07T23:56Z is 2026-11-08. The sitemap keeps UTC
+// (@astrojs/sitemap normalizes <lastmod>); it is the same instant as a full timestamp.
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
@@ -35,6 +38,18 @@ function load(): Map<string, PageDates> {
 		dates.set(line, page);
 	}
 	return new Map([...dates].map(([file, d]) => [file, { published: d.published, modified: d.modified ?? d.published }]));
+}
+
+export const TIME_ZONE = 'Asia/Taipei';
+
+/** A page date as readers see it, the same format as Starlight's "Last updated" (2026年11月8日, Nov 8, 2026). */
+export function formatDate(date: Date, lang: string | undefined): string {
+	return date.toLocaleDateString(lang, { dateStyle: 'medium', timeZone: TIME_ZONE });
+}
+
+/** An ISO 8601 timestamp in Taiwan time (2026-11-08T07:56:59+08:00). Taiwan has no daylight saving time. */
+export function toTaipeiISO(date: Date): string {
+	return new Date(date.getTime() + 8 * 3_600_000).toISOString().replace(/\.\d{3}Z$/, '+08:00');
 }
 
 let cache: Map<string, PageDates> | undefined;

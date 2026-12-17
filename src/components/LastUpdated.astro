@@ -1,0 +1,14 @@
+---
+// Starlight's "Last updated" line with the date in Taiwan time, matching the dates under the title (src/git-dates.ts).
+import { formatDate, toTaipeiISO } from '../git-dates';
+
+const { lang, lastUpdated } = Astro.locals.starlightRoute;
+---
+
+{
+	lastUpdated && (
+		<p>
+			{Astro.locals.t('page.lastUpdated')} <time datetime={toTaipeiISO(lastUpdated)}>{formatDate(lastUpdated, lang)}</time>
+		</p>
+	)
+}

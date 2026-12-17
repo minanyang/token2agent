@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { modifiedForUrl, pageDates } from '../src/git-dates.ts';
+import { formatDate, modifiedForUrl, pageDates, toTaipeiISO } from '../src/git-dates.ts';
 
 const site = 'https://token2agent.com';
 
@@ -29,4 +29,11 @@ test('commits in .date-ignore-revs do not move the date', () => {
 	const ignored = Number(execSync('git log -1 --format=%ct b20a26df0c6cca5d82e5bb0ddec3686dddbd36cc', { encoding: 'utf8' }));
 	const modified = modifiedForUrl(`${site}/stages/s01-neural-networks/`);
 	assert.ok(modified && modified.getTime() < ignored * 1000);
+});
+
+test('dates are shown and stamped in Taiwan time', () => {
+	const date = new Date('2026-11-07T23:56:59Z');
+	assert.equal(toTaipeiISO(date), '2026-11-08T07:56:59+08:00');
+	assert.equal(formatDate(date, 'zh-TW'), '2026年11月8日');
+	assert.equal(formatDate(date, 'en'), 'Nov 8, 2026');
 });

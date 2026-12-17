@@ -72,6 +72,8 @@ export default defineConfig({
 				Hero: './src/components/Hero.astro',
 				// Stage pages: step line and progress strip above the title.
 				PageTitle: './src/components/PageTitle.astro',
+				// "Last updated" in Taiwan time, like the dates under the title (src/git-dates.ts).
+				LastUpdated: './src/components/LastUpdated.astro',
 			},
 			defaultLocale: 'root',
 			locales: {
