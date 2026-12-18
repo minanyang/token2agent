@@ -26,10 +26,12 @@ const published = pageDates(route.entry.filePath)?.published;
 // @id with type, name and url everywhere else.
 const person = { '@type': 'Person', '@id': `${site}/about/#person`, name: 'Mian Yang', url: `${site}/about/` };
 
+// name is the text every page shows in its header; the localized long name, which no page shows, is the alternate.
 const course = {
 	'@type': 'LearningResource',
 	'@id': `${home}#course`,
-	name: t(lang).siteName,
+	name: 'Token2Agent',
+	alternateName: t(lang).siteName,
 	learningResourceType: 'Course',
 	url: home,
 	inLanguage: lang,
