@@ -102,8 +102,8 @@ function record(env: Env, request: Request, response: Response, served: string):
 	});
 }
 
-// One day to start; raise to a year (31536000) once every response is confirmed on HTTPS. No includeSubDomains.
-const HSTS = 'max-age=86400';
+// One year (raised from one day on 2026-12-19, after HTTPS was verified live). No includeSubDomains.
+const HSTS = 'max-age=31536000';
 
 export default {
 	async fetch(request: Request, env: Env): Promise<Response> {
