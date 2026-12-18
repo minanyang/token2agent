@@ -1,14 +1,15 @@
-// vendored from ooo v0.1.0 — do not edit here
+// vendored from ooo v0.1.1 — do not edit here
 // ooo sync <targetRepoPath> [--dest tools/ooo] [--forbid text ...]
 // Copies this tool into a site repo, where it is committed and run as-is. Each .ts file gets a header naming the
 // version; the copy is checked for identity strings (source repo name, remote, git author, home directory, the
-// target's forbiddenStrings and every --forbid) and nothing is written when one appears.
+// target's forbiddenStrings, every --forbid and OOO_FORBIDDEN) and nothing is written when one appears.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { containsString } from './check.ts';
+import { envForbidden, type Env } from './config.ts';
 
 export const SOURCE = dirname(fileURLToPath(import.meta.url));
 const HEADER = /^\/\/ vendored from ooo v\S+ — do not edit here\n/;
@@ -70,18 +71,20 @@ export function identityStrings(source = SOURCE): string[] {
 }
 
 /** Lines of the copy that contain an identity string; the version header is ours and not scanned. */
-export function identityIssues(files: Map<string, string>, forbidden: string[]): string[] {
+export function identityIssues(files: Map<string, string>, forbidden: string[], hidden: string[] = []): string[] {
 	const issues: string[] = [];
+	const secret = new Set(hidden);
 	for (const [name, content] of files) {
 		const body = content.replace(HEADER, '');
-		for (const needle of forbidden) if (containsString(body, needle)) issues.push(`${name}: contains "${needle}"`);
+		for (const needle of forbidden)
+			if (containsString(body, needle)) issues.push(`${name}: contains ${secret.has(needle) ? 'a string from OOO_FORBIDDEN' : `"${needle}"`}`);
 	}
 	return issues;
 }
 
 export type SyncOptions = { dest: string; forbid: string[] };
 
-export function runSync(target: string, options: SyncOptions, source = SOURCE): number {
+export function runSync(target: string, options: SyncOptions, source = SOURCE, env: Env = process.env): number {
 	const root = resolve(target);
 	if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`${target} is not a directory`);
 	const dest = resolve(root, options.dest);
@@ -92,8 +95,10 @@ export function runSync(target: string, options: SyncOptions, source = SOURCE): 
 	const files = vendoredFiles(source);
 	const configPath = join(root, 'ooo.config.json');
 	const siteForbidden = existsSync(configPath) ? (JSON.parse(readFileSync(configPath, 'utf8')).forbiddenStrings ?? []) : [];
-	const forbidden = [...new Set([...identityStrings(source), ...siteForbidden, ...options.forbid])];
-	const issues = identityIssues(files, forbidden);
+	const hidden = envForbidden(env);
+	if (hidden.length) console.log(`ooo sync: ${hidden.length} identity string(s) from OOO_FORBIDDEN`);
+	const forbidden = [...new Set([...identityStrings(source), ...siteForbidden, ...options.forbid, ...hidden])];
+	const issues = identityIssues(files, forbidden, hidden);
 	if (issues.length) {
 		for (const issue of issues) console.log(`error: ${issue}`);
 		console.log(`ooo sync: ${issues.length} identity string(s) in the copy; nothing written`);

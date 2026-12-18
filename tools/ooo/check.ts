@@ -1,9 +1,9 @@
-// vendored from ooo v0.1.0 — do not edit here
+// vendored from ooo v0.1.1 — do not edit here
 // ooo check <distDir> [--live <baseUrl>]: post-build checks of every page, and of every file for forbidden strings.
 // Errors exit 1; warnings never fail. With --live, the pages listed in dist are fetched from the live site instead.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import type { Config } from './config.ts';
+import { envForbidden, type Config, type Env } from './config.ts';
 import { jsonLdBlocks, normalize, relLinks, robotsMeta, textWidth, title, visibleText } from './html.ts';
 import { get } from './http.ts';
 
@@ -170,22 +170,42 @@ export function checkPages(pages: Map<string, Page>, config: Config): Report {
 
 const asciiLower = (s: string) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
 
-/** Whether file contents contain `needle`, ignoring case, as UTF-8 text, raw bytes or UTF-16 (image metadata). */
-export function containsString(content: Buffer | string, needle: string): boolean {
-	const lower = needle.toLowerCase();
-	if (typeof content === 'string') return content.toLowerCase().includes(lower);
-	const bytes = asciiLower(Buffer.from(needle, 'utf8').toString('latin1'));
-	return (
-		asciiLower(content.toString('latin1')).includes(bytes) ||
-		content.toString('utf8').toLowerCase().includes(lower) ||
-		content.toString('utf16le').toLowerCase().includes(lower)
-	);
+/**
+ * Lower-cased views of file contents to search: UTF-8 text, raw bytes, and UTF-16LE and UTF-16BE (image metadata)
+ * decoded from both byte alignments, so UTF-16 text is found wherever it starts.
+ */
+export function haystacks(content: Buffer | string): string[] {
+	if (typeof content === 'string') return [content.toLowerCase()];
+	const views = [asciiLower(content.toString('latin1')), content.toString('utf8').toLowerCase()];
+	for (const offset of [0, 1]) {
+		const slice = content.subarray(offset, offset + ((content.length - offset) & ~1));
+		views.push(slice.toString('utf16le').toLowerCase(), Buffer.from(slice).swap16().toString('utf16le').toLowerCase());
+	}
+	return views;
 }
 
-export function forbiddenIssues(files: Iterable<[string, Buffer | string]>, forbidden: string[]): string[] {
+function found(views: string[], needle: string, isText: boolean): boolean {
+	const lower = needle.toLowerCase();
+	if (isText) return views[0].includes(lower);
+	const bytes = asciiLower(Buffer.from(needle, 'utf8').toString('latin1'));
+	return views[0].includes(bytes) || views.slice(1).some((view) => view.includes(lower));
+}
+
+/** Whether file contents contain `needle`, ignoring case, as UTF-8 text, raw bytes or UTF-16 of either byte order. */
+export function containsString(content: Buffer | string, needle: string): boolean {
+	return found(haystacks(content), needle, typeof content === 'string');
+}
+
+/** Issues for each file that contains a forbidden string. Strings in `hidden` (from OOO_FORBIDDEN) are never printed. */
+export function forbiddenIssues(files: Iterable<[string, Buffer | string]>, forbidden: string[], hidden: string[] = []): string[] {
 	const issues: string[] = [];
-	for (const [path, content] of files)
-		for (const needle of forbidden) if (containsString(content, needle)) issues.push(`${path}: contains the forbidden string "${needle}"`);
+	const secret = new Set(hidden);
+	for (const [path, content] of files) {
+		const views = haystacks(content);
+		for (const needle of forbidden)
+			if (found(views, needle, typeof content === 'string'))
+				issues.push(`${path}: contains ${secret.has(needle) ? 'a string from OOO_FORBIDDEN' : `the forbidden string "${needle}"`}`);
+	}
 	return issues;
 }
 
@@ -215,7 +235,10 @@ async function fetchPages(routes: string[], base: string): Promise<{ pages: Map<
 	return { pages: new Map([...pages].sort(([a], [b]) => a.localeCompare(b))), errors };
 }
 
-export async function runCheck(dist: string, config: Config, live?: string): Promise<number> {
+export async function runCheck(dist: string, config: Config, live?: string, env: Env = process.env): Promise<number> {
+	const hidden = envForbidden(env);
+	const forbidden = [...new Set([...config.forbiddenStrings, ...hidden])];
+	if (hidden.length) console.log(`ooo check: ${hidden.length} forbidden string(s) from OOO_FORBIDDEN`);
 	const files = walk(dist).sort();
 	const htmlFiles = files.filter((f) => f.endsWith('.html'));
 	const routes = htmlFiles.map((f) => routeOf(relative(dist, f)));
@@ -227,7 +250,7 @@ export async function runCheck(dist: string, config: Config, live?: string): Pro
 		checked = fetched.pages.size;
 		report = checkPages(fetched.pages, config);
 		report.errors.unshift(...fetched.errors);
-		report.errors.push(...forbiddenIssues([...fetched.pages].map(([route, page]) => [route, page.html]), config.forbiddenStrings));
+		report.errors.push(...forbiddenIssues([...fetched.pages].map(([route, page]) => [route, page.html]), forbidden, hidden));
 	} else {
 		const pages = new Map(routes.map((route, i) => [route, { html: readFileSync(htmlFiles[i], 'utf8') }]));
 		report = checkPages(pages, config);
@@ -235,7 +258,8 @@ export async function runCheck(dist: string, config: Config, live?: string): Pro
 			(function* () {
 				for (const file of files) yield [`/${relative(dist, file).split(sep).join('/')}`, readFileSync(file)] as [string, Buffer];
 			})(),
-			config.forbiddenStrings,
+			forbidden,
+			hidden,
 		));
 	}
 	for (const line of report.warnings) console.log(`warning: ${line}`);

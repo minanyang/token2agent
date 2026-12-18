@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.0 — do not edit here
+// vendored from ooo v0.1.1 — do not edit here
 // ooo: shared SEO checks for static sites. Runs on Node 24+ without a build step or dependencies.
 import { setDefaultResultOrder } from 'node:dns';
 import { parseArgs } from 'node:util';
@@ -20,7 +20,10 @@ Commands:
 
 Options for every command:
   --config <file>   config file (default: ooo.config.json)
-  --ipv4first       resolve IPv4 addresses first (for runners with broken IPv6)`;
+  --ipv4first       resolve IPv4 addresses first (for runners with broken IPv6)
+
+Environment:
+  OOO_FORBIDDEN     comma-separated forbidden strings for check and sync, added to forbiddenStrings; never printed`;
 
 const common = { config: { type: 'string', default: 'ooo.config.json' }, ipv4first: { type: 'boolean' } } as const;
 

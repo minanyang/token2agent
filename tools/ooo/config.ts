@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.0 — do not edit here
+// vendored from ooo v0.1.1 — do not edit here
 // ooo.config.json: read once and validated here, so the commands can trust its types.
 import { readFileSync } from 'node:fs';
 
@@ -182,4 +182,11 @@ export function loadConfig(path = 'ooo.config.json'): Config {
 		throw new Error(`Cannot read ${path}: ${(error as Error).message}`);
 	}
 	return parseConfig(raw, path);
+}
+
+export type Env = Record<string, string | undefined>;
+
+/** OOO_FORBIDDEN: extra forbidden strings kept out of committed files, comma-separated. Never logged. */
+export function envForbidden(env: Env = process.env): string[] {
+	return [...new Set((env.OOO_FORBIDDEN ?? '').split(',').map((s) => s.trim()).filter(Boolean))];
 }
