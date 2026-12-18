@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changedUrls } from './indexnow.mjs';
+import { changedUrls } from './changed-urls.mjs';
 
 test('changed lecture pages map to their URLs in every edition', () => {
 	assert.deepEqual(

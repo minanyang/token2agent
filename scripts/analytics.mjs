@@ -2,7 +2,7 @@
 // Overview and Visitors numbers) split into bots and browsers, verified bots and AI crawlers with sitemap coverage,
 // scanners, Web Analytics (human visits, referrers, Core Web Vitals) and Google Search Console.
 // Uses the Cloudflare GraphQL Analytics API with Wrangler's credentials (`wrangler login` or CLOUDFLARE_API_TOKEN);
-// the Search Console section runs scripts/search-console.mjs and is skipped when its key is missing.
+// the Search Console section runs `pnpm search-console` (tools/ooo) and is skipped when its key is missing.
 // Usage: node scripts/analytics.mjs [days] [out.html]   (default 1 day, written to reports/analytics/)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -179,10 +179,10 @@ async function collect(api, zone, from, to) {
 function searchConsole(days, outDir) {
 	const file = join(outDir, `gsc-${process.pid}.json`);
 	try {
-		execFileSync('node', [join(root, 'scripts/search-console.mjs'), String(days), '--output', file], { cwd: root, stdio: 'ignore' });
+		execFileSync('pnpm', ['--silent', 'search-console', String(days), '--output', file], { cwd: root, stdio: 'ignore' });
 		return JSON.parse(readFileSync(file, 'utf8'));
 	} catch {
-		return { error: 'scripts/search-console.mjs failed; run it directly to see why (usually a missing key).' };
+		return { error: '`pnpm search-console` failed; run it directly to see why (usually a missing key).' };
 	} finally {
 		rmSync(file, { force: true });
 	}

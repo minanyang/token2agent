@@ -1,0 +1,159 @@
+{
+  "origin": "https://token2agent.com",
+  "locales": [
+    "zh-TW",
+    "zh",
+    "zh-CN",
+    "en"
+  ],
+  "keyPages": [
+    "/",
+    "/stages/s09-rag/",
+    "/en/stages/s09-rag/"
+  ],
+  "siteNameSuffix": "\\s*[|｜]\\s*Token2Agent\\b.*$",
+  "forbiddenStrings": [
+    "Min-An"
+  ],
+  "indexNowKey": "8528213f63e795eb1de0f7fcb171cf98",
+  "titleWidthLimit": 70,
+  "smoke": {
+    "slashlessPath": "/stages/s09-rag",
+    "contentMarker": "sl-markdown-content",
+    "tries": 6,
+    "delaySeconds": 5,
+    "doubleSlashRedirect": true
+  },
+  "noindexAllowed": [
+    "^/(en/|zh-cn/)?canary/"
+  ],
+  "gsc": {
+    "property": "sc-domain:token2agent.com",
+    "targets": [
+      {
+        "topic": "evals",
+        "language": "zh-TW",
+        "page": "/stages/s08-evals/",
+        "keywords": [
+          "LLM 評估教學",
+          "Evals 教學",
+          "LLM judge"
+        ]
+      },
+      {
+        "topic": "evals",
+        "language": "en",
+        "page": "/en/stages/s08-evals/",
+        "keywords": [
+          "LLM evaluation tutorial",
+          "LLM judge calibration",
+          "LLM as a judge"
+        ]
+      },
+      {
+        "topic": "rag",
+        "language": "zh-TW",
+        "page": "/stages/s09-rag/",
+        "keywords": [
+          "RAG 教學",
+          "RAG 評估",
+          "RRF",
+          "Recall@k"
+        ]
+      },
+      {
+        "topic": "rag",
+        "language": "en",
+        "page": "/en/stages/s09-rag/",
+        "keywords": [
+          "RAG evaluation tutorial",
+          "RAG evaluation metrics",
+          "reciprocal rank fusion",
+          "RRF python",
+          "Recall@k"
+        ]
+      },
+      {
+        "topic": "agent-evals",
+        "language": "zh-TW",
+        "page": "/stages/s14-agent-evals/",
+        "keywords": [
+          "AI Agent 評估",
+          "Agent evals 教學"
+        ]
+      },
+      {
+        "topic": "agent-evals",
+        "language": "en",
+        "page": "/en/stages/s14-agent-evals/",
+        "keywords": [
+          "AI agent evaluation tutorial",
+          "agent trajectory evaluation"
+        ]
+      },
+      {
+        "topic": "transformer",
+        "language": "zh-TW",
+        "page": "/stages/s02-transformer/",
+        "keywords": [
+          "beam search"
+        ]
+      },
+      {
+        "topic": "transformer",
+        "language": "en",
+        "page": "/en/stages/s02-transformer/",
+        "keywords": [
+          "beam search"
+        ]
+      },
+      {
+        "topic": "security",
+        "language": "zh-TW",
+        "page": "/stages/s16-security/",
+        "keywords": [
+          "prompt injection 防禦"
+        ]
+      },
+      {
+        "topic": "security",
+        "language": "en",
+        "page": "/en/stages/s16-security/",
+        "keywords": [
+          "prompt injection defense"
+        ]
+      },
+      {
+        "topic": "roadmap",
+        "language": "zh-TW",
+        "page": "/",
+        "keywords": [
+          "AI 學習路線",
+          "AI 学习路线",
+          "LLM 學習路線",
+          "AI Agent 學習路線"
+        ]
+      },
+      {
+        "topic": "roadmap",
+        "language": "en",
+        "page": "/en/",
+        "keywords": [
+          "AI roadmap",
+          "LLM learning roadmap",
+          "AI agent learning path"
+        ]
+      },
+      {
+        "topic": "roadmap",
+        "language": "zh-CN",
+        "page": "/zh-cn/",
+        "keywords": [
+          "AI 学习路线",
+          "LLM 学习路线",
+          "AI Agent 学习路线"
+        ]
+      }
+    ]
+  }
+}
