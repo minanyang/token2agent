@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // ooo smoke <baseUrl>: read the deployed site back the way a crawler sees it, retrying while a fresh deploy settles.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

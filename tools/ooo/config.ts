@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // ooo.config.json: read once and validated here, so the commands can trust its types.
 import { readFileSync } from 'node:fs';
 
@@ -27,6 +27,7 @@ export type Config = {
 		latestArticles: number;
 	};
 	gsc: { property: string; targets: GscTarget[] };
+	traffic: { audience: string[]; homePaths: string[]; pathGroups: [string, RegExp][] };
 };
 
 type Json = Record<string, unknown>;
@@ -99,7 +100,7 @@ export function parseConfig(raw: unknown, path = 'ooo.config.json'): Config {
 	const r = new Reader(path);
 	const top = r.object(raw, 'config', [
 		'$schema', 'origin', 'locales', 'keyPages', 'articlePattern', 'siteNameSuffix', 'forbiddenStrings', 'indexNowKey',
-		'titleWidthLimit', 'requireMaxImagePreview', 'noindexAllowed', 'jsonLd', 'smoke', 'gsc',
+		'titleWidthLimit', 'requireMaxImagePreview', 'noindexAllowed', 'jsonLd', 'smoke', 'gsc', 'traffic',
 	]);
 	const origin = r.string(top, 'origin', 'config');
 	let parsedOrigin = '';
@@ -142,6 +143,13 @@ export function parseConfig(raw: unknown, path = 'ooo.config.json'): Config {
 		return { topic: r.string(o, 'topic', where, '')!, language: r.string(o, 'language', where, '')!, page, keywords: r.strings(o, 'keywords', where) };
 	});
 
+	const traffic = r.object(top.traffic ?? {}, 'config.traffic', ['audience', 'homePaths', 'pathGroups']);
+	const homePaths = r.strings(traffic, 'homePaths', 'config.traffic');
+	for (const path of homePaths) if (!path.startsWith('/')) r.errors.push(`config.traffic.homePaths: "${path}" must start with /`);
+	const groups = r.object(traffic.pathGroups ?? {}, 'config.traffic.pathGroups', Object.keys(traffic.pathGroups ?? {}));
+	const pathGroups = Object.keys(groups).map((name): [string, RegExp] =>
+		[name, r.regex(r.string(groups, name, 'config.traffic.pathGroups'), `config.traffic.pathGroups.${name}`) ?? /$^/]);
+
 	const config: Config = {
 		origin: parsedOrigin,
 		locales: r.strings(top, 'locales', 'config'),
@@ -169,6 +177,7 @@ export function parseConfig(raw: unknown, path = 'ooo.config.json'): Config {
 			latestArticles: r.number(smoke, 'latestArticles', 'config.smoke', 0),
 		},
 		gsc: { property: r.string(gsc, 'property', 'config.gsc', `sc-domain:${parsedOrigin.replace(/^https?:\/\//, '')}`)!, targets: parsedTargets },
+		traffic: { audience: r.strings(traffic, 'audience', 'config.traffic'), homePaths: homePaths.length ? homePaths : ['/'], pathGroups },
 	};
 	if (r.errors.length) r.fail();
 	return config;

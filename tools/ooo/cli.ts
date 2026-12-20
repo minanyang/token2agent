@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // ooo: shared SEO checks for static sites. Runs on Node 24+ without a build step or dependencies.
 import { setDefaultResultOrder } from 'node:dns';
 import { parseArgs } from 'node:util';
@@ -14,6 +14,9 @@ Commands:
                                        submit changed URLs to IndexNow (exits 0 unless --strict)
   gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
                                        read-only Search Console report (key in GSC_SERVICE_ACCOUNT_JSON)
+  traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect]
+                                       Cloudflare traffic report: people, bots, AI crawlers, scanners, Web Vitals,
+                                       plus Search Console when its key is set (token in CLOUDFLARE_API_TOKEN)
   sync <targetRepo> [--dest tools/ooo] [--forbid <text>]...
                                        copy this tool into a site repo
   version                              print the version
@@ -23,7 +26,8 @@ Options for every command:
   --ipv4first       resolve IPv4 addresses first (for runners with broken IPv6)
 
 Environment:
-  OOO_FORBIDDEN     comma-separated forbidden strings for check and sync, added to forbiddenStrings; never printed`;
+  OOO_FORBIDDEN     comma-separated forbidden strings for check and sync, added to forbiddenStrings; never printed
+  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (optional)   for traffic; never printed`;
 
 const common = { config: { type: 'string', default: 'ooo.config.json' }, ipv4first: { type: 'boolean' } } as const;
 
@@ -82,11 +86,16 @@ async function main(argv: string[]): Promise<number> {
 				return values.strict ? 1 : 0;
 			}
 		}
-		case 'gsc': {
-			// gsc has its own options; take the common ones out first.
+		case 'gsc':
+		case 'traffic': {
+			// gsc and traffic have their own options; take the common ones out first.
 			const { values } = parseArgs({ args: rest, allowPositionals: true, strict: false, options: common });
 			if (values.ipv4first) setDefaultResultOrder('ipv4first');
 			const own = rest.filter((arg, i) => !['--config', '--ipv4first'].includes(arg) && rest[i - 1] !== '--config' && !arg.startsWith('--config='));
+			if (command === 'traffic') {
+				const { runTraffic } = await import('./traffic.ts');
+				return runTraffic(loadConfig(String(values.config)), own);
+			}
 			const { runGsc } = await import('./gsc.ts');
 			return runGsc(loadConfig(String(values.config)), own);
 		}

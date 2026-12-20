@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // ooo gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
 // Read-only Google Search Console report. The service-account key comes from GSC_SERVICE_ACCOUNT_JSON: the key's
 // JSON itself, or a path to the key file. Default window: 28 inclusive days ending three days before today in
@@ -11,7 +11,7 @@ import { get, livePages } from './http.ts';
 
 export type Row = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
 export type Period = { startDate: string; endDate: string; totals: Row | null; dates: Row[]; pages: Row[]; queryPages: Row[]; queries: Row[]; latestReportedDate: string | null };
-type Api = (url: string, body?: unknown) => Promise<any>;
+export type Api = (url: string, body?: unknown) => Promise<any>;
 
 export const KEY_ENV = 'GSC_SERVICE_ACCOUNT_JSON';
 
@@ -117,10 +117,15 @@ export function targetResults(config: Config, current: Pick<Period, 'pages' | 'q
 function readKey(): { client_email: string; private_key: string; token_uri?: string } {
 	const raw = process.env[KEY_ENV]?.trim();
 	if (!raw) throw new Error(`Set ${KEY_ENV} to the service account's JSON key, or to the path of the key file.`);
-	return JSON.parse(raw.startsWith('{') ? raw : readFileSync(raw, 'utf8'));
+	// Error messages from readFileSync and JSON.parse can quote the input, which here is the key: never pass them on.
+	try {
+		return JSON.parse(raw.startsWith('{') ? raw : readFileSync(raw, 'utf8'));
+	} catch {
+		throw new Error(`${KEY_ENV} is neither the key's JSON nor the path of a readable key file.`);
+	}
 }
 
-async function googleClient(): Promise<Api> {
+export async function googleClient(): Promise<Api> {
 	const key = readKey();
 	const tokenUrl = key.token_uri ?? 'https://oauth2.googleapis.com/token';
 	const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -196,24 +201,24 @@ function printRows(heading: string, rows: Row[]) {
 
 export const USAGE = 'Usage: ooo gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]';
 
-export async function runGsc(config: Config, args: string[], api?: Api): Promise<number> {
-	const options = parseOptions(args);
-	if (options.help) {
-		console.log(USAGE);
-		return 0;
-	}
-	api ??= await googleClient();
+export type GscOptions = ReturnType<typeof parseOptions> & { compare?: boolean };
+
+/**
+ * The report as data: the window, its weeks and sitemaps; with `targets` or `compare`, query × page rows and the
+ * previous window too; with `inspect`, URL Inspection of every sitemap URL. Prints only inspection progress.
+ */
+export async function gscReport(config: Config, options: GscOptions, api: Api): Promise<Record<string, any>> {
 	const site = config.gsc.property;
 	const property = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}`;
 	const collect = async (startDate: string, endDate: string, detailed: boolean): Promise<Period> => {
-		const dimensions = [[], ['date'], ['page'], detailed ? ['query', 'page'] : ['query']];
+		const dimensions = [[], ['date'], ['page'], ['query'], ...(detailed ? [['query', 'page']] : [])];
 		const rows = await Promise.all(dimensions.map((d) => fetchRows(api, property, { startDate, endDate, dimensions: d })));
 		return {
 			startDate, endDate, totals: rows[0][0] ?? null, dates: rows[1], pages: rows[2],
-			queryPages: detailed ? rows[3] : [], queries: detailed ? [] : rows[3], latestReportedDate: rows[1].at(-1)?.keys?.[0] ?? null,
+			queryPages: detailed ? rows[4] : [], queries: rows[3], latestReportedDate: rows[1].at(-1)?.keys?.[0] ?? null,
 		};
 	};
-	const detailed = Boolean(options.targets);
+	const detailed = Boolean(options.targets || options.compare);
 	const current = await collect(options.startDate, options.endDate, detailed);
 	const previous = detailed ? await collect(options.previousStartDate, options.previousEndDate, true) : null;
 	const report: Record<string, any> = {
@@ -227,6 +232,21 @@ export async function runGsc(config: Config, args: string[], api?: Api): Promise
 		],
 	};
 	report.sitemaps = (await api(`${property}/sitemaps`)).sitemap ?? [];
+	if (options.targets && previous) report.targets = targetResults(config, current, previous);
+	if (options.inspect) report.inspections = await inspectSitemap(api, config);
+	return report;
+}
+
+export async function runGsc(config: Config, args: string[], api?: Api): Promise<number> {
+	const options = parseOptions(args);
+	if (options.help) {
+		console.log(USAGE);
+		return 0;
+	}
+	api ??= await googleClient();
+	// Print the report before URL Inspection, which is slow and can fail, so a failed inspection keeps the rest.
+	const report = await gscReport(config, { ...options, inspect: false }, api);
+	const { site, current, previous } = report;
 	console.log(`${site}: ${current.startDate} to ${current.endDate} (inclusive, finalized Web data, Pacific time)`);
 	console.log(`Latest reported day: ${current.latestReportedDate ?? 'none'}`);
 	printRows('Property total', current.totals ? [current.totals] : []);
@@ -236,8 +256,7 @@ export async function runGsc(config: Config, args: string[], api?: Api): Promise
 	}
 	console.log('\nSitemaps');
 	for (const s of report.sitemaps) console.log(`  ${s.path}: downloaded ${s.lastDownloaded ?? 'never'}, errors ${s.errors}, warnings ${s.warnings}`);
-	if (detailed && previous) {
-		report.targets = targetResults(config, current, previous);
+	if (report.targets) {
 		console.log(`\nComparison window: ${previous.startDate} to ${previous.endDate}; latest reported day: ${previous.latestReportedDate ?? 'none'}`);
 		for (const t of report.targets) {
 			console.log(`\n${t.language} / ${t.topic}: ${t.page}`);
@@ -250,8 +269,8 @@ export async function runGsc(config: Config, args: string[], api?: Api): Promise
 	} else printRows('Top queries', current.queries.slice(0, 20));
 	printRows('Top pages', current.pages.slice(0, 20));
 	let exit = 0;
-	if (options.inspect) {
-		report.inspections = await inspectSitemap(api, config);
+	if (options.inspect) report.inspections = await inspectSitemap(api, config);
+	if (report.inspections) {
 		const groups = Map.groupBy(report.inspections as Record<string, any>[], (r) => r.coverageState ?? 'Inspection error');
 		console.log(`\nIndex status of ${report.inspections.length} sitemap URLs`);
 		for (const [state, rows] of groups) {

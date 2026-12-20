@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // Small HTML readers for built pages. Regex-based on purpose: the input is the site's own generated HTML.
 
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };

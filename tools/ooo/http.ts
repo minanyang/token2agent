@@ -1,4 +1,4 @@
-// vendored from ooo v0.1.1 — do not edit here
+// vendored from ooo v0.2.0 — do not edit here
 // Outbound HTTP shared by every command. Requests carry a plain, generic User-Agent with no tool name.
 import http from 'node:http';
 import https from 'node:https';
@@ -56,6 +56,11 @@ export function sitemapEntries(xml: string): SitemapEntry[] {
  * (the production origin) set, sitemap URLs on it are read from `origin` instead, so a preview deploy reads its own.
  */
 export async function livePages(origin: string, canonical?: string): Promise<SitemapEntry[]> {
+	return (await liveSitemaps(origin, canonical)).pages;
+}
+
+/** livePages, plus the URLs of the sitemap files that were read. */
+export async function liveSitemaps(origin: string, canonical?: string): Promise<{ files: string[]; pages: SitemapEntry[] }> {
 	const local = (url: string) => (canonical && url.startsWith(`${canonical}/`) ? origin + url.slice(canonical.length) : url);
 	const robots = await get(new URL('/robots.txt', origin), { timeoutMs: 30_000 });
 	const named = robots.ok ? [...(await robots.text()).matchAll(/^sitemap:\s*(\S+)/gim)].map((m) => local(m[1])) : [];
@@ -73,5 +78,5 @@ export async function livePages(origin: string, canonical?: string): Promise<Sit
 		if (/<sitemapindex\b/.test(xml)) queue.push(...entries.map((e) => local(e.loc)));
 		else pages.push(...entries);
 	}
-	return pages;
+	return { files: [...seen], pages };
 }
