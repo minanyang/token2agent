@@ -21,9 +21,9 @@ Owner-only reports, read-only: `pnpm traffic [days]` (Cloudflare traffic plus Se
 `reports/analytics/`), `pnpm search-console`, and `pnpm worker-log [days]` (what the site Worker served, from Workers
 Analytics Engine). They read `~/.config/ooo/cf-analytics-token` and `~/.config/ooo/gsc-sa.json` unless
 `CLOUDFLARE_API_TOKEN` or `GSC_SERVICE_ACCOUNT_JSON` is set.
-`traffic` also saves each complete day in `reports/analytics/daily/`, since Cloudflare keeps full detail for only about
-a week; `pnpm traffic 90 --from-store` reports from the saved days. `scripts/traffic-daily.sh --install` runs that save
-daily on an always-on machine, whose `reports/analytics/daily/` is then the complete history.
+Daily history is kept on one always-on machine only: `scripts/traffic-daily.sh --install` saves each complete day in its
+`reports/analytics/daily/` (Cloudflare keeps full detail for only about a week), and there
+`node tools/ooo/cli.ts traffic 90 --store reports/analytics/daily --from-store` reports from it.
 
 ## Rules not obvious from the code
 
