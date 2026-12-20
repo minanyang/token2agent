@@ -1,4 +1,4 @@
-// vendored from ooo v0.2.0 — do not edit here
+// vendored from ooo v0.3.0 — do not edit here
 // Outbound HTTP shared by every command. Requests carry a plain, generic User-Agent with no tool name.
 import http from 'node:http';
 import https from 'node:https';

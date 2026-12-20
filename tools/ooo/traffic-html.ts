@@ -1,4 +1,4 @@
-// vendored from ooo v0.2.0 — do not edit here
+// vendored from ooo v0.3.0 — do not edit here
 // The HTML version of `ooo traffic --output`: built from the report JSON alone, so the two always agree.
 import type { TrafficReport } from './traffic.ts';
 
@@ -38,9 +38,13 @@ export function renderHtml(r: TrafficReport): string {
 		`Zone requests: ${sampleLabel(r.sampling.zone)}. Web Analytics: ${sampleLabel(r.sampling.webAnalytics)}; it counts only browsers that ran the beacon, with bots excluded.${
 			r.previous
 				? ` Changes compare with ${r.previous.from} → ${r.previous.to} (Web Analytics ${sampleLabel(r.previous.sampling.webAnalytics)}).`
-				: ` No comparison: the previous ${r.days} days fall outside the ${r.retentionDays}-day retention.`
-		}`,
+				: r.source.kind === 'store'
+					? ` No comparison: not every day of the previous ${r.days} days is stored.`
+					: ` No comparison: the previous ${r.days} days fall outside the ${r.retentionDays}-day retention.`
+		}${r.source.kind === 'store' ? ' Added up from the stored days, one Cloudflare query per day.' : ''}`,
 	);
+	if (r.source.missingDays?.length)
+		add({ kind: 'warning', text: `These days were never stored, so they are not counted: ${r.source.missingDays.join(', ')}.` });
 	if (r.truncated.length) add({ kind: 'warning', text: `These queries hit their row limit, so tables built from them are incomplete: ${r.truncated.join(', ')}.` });
 	for (const [missing, label] of [[r.missingPageLoads, 'this period'], [r.previous?.missingPageLoads, 'the previous period']] as const)
 		if (missing) add({ kind: 'warning', text: `Web Analytics returned no page loads for ${label} but did return Web Vitals, so its human numbers are missing, not zero. Run the report again.` });

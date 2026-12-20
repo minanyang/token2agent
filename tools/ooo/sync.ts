@@ -1,4 +1,4 @@
-// vendored from ooo v0.2.0 — do not edit here
+// vendored from ooo v0.3.0 — do not edit here
 // ooo sync <targetRepoPath> [--dest tools/ooo] [--forbid text ...]
 // Copies this tool into a site repo, where it is committed and run as-is. Each .ts file gets a header naming the
 // version; the copy is checked for identity strings (source repo name, remote, git author, home directory, the

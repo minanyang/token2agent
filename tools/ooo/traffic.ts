@@ -1,12 +1,14 @@
-// vendored from ooo v0.2.0 — do not edit here
-// ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect]
+// vendored from ooo v0.3.0 — do not edit here
+// ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
 // that reached the edge, split into verified bots (by category and name, with crawl patterns and sitemap coverage),
 // scanners and unverified agents. Search Console (gsc.ts) is added when its key is set.
 // The token comes from CLOUDFLARE_API_TOKEN (Analytics Read on the zone and on the account); the account comes from the
 // zone, or from CLOUDFLARE_ACCOUNT_ID. Free-plan data goes back about 30 days, and adaptive counts can be sampled.
-import { writeFileSync } from 'node:fs';
+// --store keeps one file per complete UTC day, so history outlives that retention: see the store section below.
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Config, Env } from './config.ts';
 import { type Api as GoogleApi, googleClient, gscReport, KEY_ENV, parseOptions as gscOptions, shiftDate } from './gsc.ts';
@@ -233,7 +235,7 @@ export function sampling(d: Raw) {
 }
 
 /** Web Analytics occasionally returns no page loads for a window it has Web Vitals for: those are missing, not zero. */
-export const missingPageLoads = (d: Raw) => d.pages.length === 0 && d.vitals.length > 0;
+export const missingPageLoads = (d: Raw) => (d.missingDays ? d.missingDays.length > 0 : d.pages.length === 0 && d.vitals.length > 0);
 
 /** One row per verified bot: requests, HTML fetches, distinct pages, robots.txt / sitemap reads and active hours. */
 export function botTable(d: Raw) {
@@ -393,7 +395,94 @@ export function shape(d: Raw, prev: Raw | null, sitemap: Sitemap, ctx: Context) 
 	};
 }
 
-export type TrafficReport = ReturnType<typeof shape> & { schemaVersion: 1; checkedAt: string; host: string; days: number; retentionDays: number; searchConsole: Record<string, any> };
+export type TrafficReport = ReturnType<typeof shape> & {
+	schemaVersion: 1; checkedAt: string; host: string; days: number; retentionDays: number;
+	source: { kind: 'live' | 'store'; saved: string[]; missingDays?: string[] }; searchConsole: Record<string, any>;
+};
+
+// ---- Daily store ----
+// Cloudflare keeps full detail only for about a week: older days come back sampled about 1 in 10, and after about
+// 30 days not at all. Saving each complete UTC day once, while its detail is still there, keeps exact history that
+// reports can add up later. A saved day is never fetched again; its file records the sampling it was saved with.
+
+export type StoredDay = { schemaVersion: 1; host: string; date: string; collectedAt: string; raw: Raw };
+
+const dayFile = (dir: string, date: string) => join(dir, `${date}.json`);
+
+/** The complete UTC days still inside retention, oldest first, ending with yesterday. */
+export function retainedDays(now: Date): string[] {
+	const today = now.toISOString().slice(0, 10);
+	return Array.from({ length: RETENTION_DAYS }, (_, i) => shiftDate(today, i - RETENTION_DAYS));
+}
+
+/** The days of a window that ends at the start of `end` (a date), oldest first. */
+export const windowDays = (end: string, days: number) => Array.from({ length: days }, (_, i) => shiftDate(end, i - days));
+
+/** Saves every retained day the store lacks, one day per query pair; returns the dates saved. */
+export async function saveDays(
+	collectDay: (from: string, to: string) => Promise<Raw>,
+	dir: string,
+	host: string,
+	now: Date,
+): Promise<string[]> {
+	mkdirSync(dir, { recursive: true });
+	const saved: string[] = [];
+	for (const date of retainedDays(now)) {
+		const file = dayFile(dir, date);
+		if (existsSync(file)) continue;
+		const raw = await collectDay(`${date}T00:00:00Z`, `${shiftDate(date, 1)}T00:00:00Z`);
+		const day: StoredDay = { schemaVersion: 1, host, date, collectedAt: now.toISOString(), raw };
+		// Write then rename, so an interrupted run never leaves a half-written day that would be skipped forever.
+		writeFileSync(`${file}.tmp`, JSON.stringify(day) + '\n');
+		renameSync(`${file}.tmp`, file);
+		saved.push(date);
+	}
+	return saved;
+}
+
+/** The stored days of a window, and the dates it has no file for. */
+export function readDays(dir: string, host: string, dates: string[]): { raws: Raw[]; missing: string[] } {
+	const raws: Raw[] = [];
+	const missing: string[] = [];
+	for (const date of dates) {
+		const file = dayFile(dir, date);
+		if (!existsSync(file)) {
+			missing.push(date);
+			continue;
+		}
+		const day = JSON.parse(readFileSync(file, 'utf8')) as StoredDay;
+		if (day.host !== host) throw new Error(`${file} holds ${day.host}, not ${host}.`);
+		raws.push(day.raw);
+	}
+	return { raws, missing };
+}
+
+/** One window from several days' rows. Grouped rows are concatenated (every table re-groups them), the single-row
+ * totals are summed, and the sample interval is averaged weighted by count. Percentiles cannot be added up, so a
+ * window of more than one day has no performance quantiles. */
+export function mergeDays(days: Raw[], from: string, to: string): Raw {
+	const single = new Set(['visitors', 'zoneSample', 'pagesSample', 'perf']);
+	const out: Record<string, any> = { from, to, truncated: [], missingDays: days.filter(missingPageLoads).map((d) => d.from.slice(0, 10)) };
+	for (const d of days) {
+		for (const [key, rows] of Object.entries(d)) if (Array.isArray(rows) && key !== 'truncated' && key !== 'missingDays' && !single.has(key)) (out[key] ??= []).push(...rows);
+		out.truncated.push(...d.truncated.map((name) => `${name} (${d.from.slice(0, 10)})`));
+	}
+	const sum = (rows: any[], f: (r: any) => number) => rows.reduce((n, r) => n + (f(r) ?? 0), 0);
+	const visitors = days.flatMap((d) => d.visitors);
+	out.visitors = visitors.length
+		? [{ sum: { requests: sum(visitors, (r) => r.sum.requests), pageViews: sum(visitors, (r) => r.sum.pageViews), visits: sum(visitors, (r) => r.sum.visits) } }]
+		: [];
+	const weighted = (rows: any[]) => {
+		const known = rows.filter((r) => r.avg?.sampleInterval != null);
+		if (!known.length) return [];
+		const n = sum(known, (r) => r.count);
+		return [{ count: n, avg: { sampleInterval: n ? sum(known, (r) => r.count * r.avg.sampleInterval) / n : Math.max(...known.map((r) => r.avg.sampleInterval)) } }];
+	};
+	out.zoneSample = weighted(days.flatMap((d) => d.zoneSample));
+	out.pagesSample = weighted(days.flatMap((d) => d.pagesSample));
+	out.perf = days.length === 1 ? days[0].perf : [];
+	return out as Raw;
+}
 
 // ---- Command ----
 
@@ -403,22 +492,42 @@ export function parseOptions(args: string[], now = new Date()) {
 	const { values, positionals } = parseArgs({
 		args,
 		allowPositionals: true,
-		options: { end: { type: 'string' }, output: { type: 'string' }, html: { type: 'string' }, inspect: { type: 'boolean' }, help: { type: 'boolean' } },
+		options: {
+			end: { type: 'string' }, output: { type: 'string' }, html: { type: 'string' }, inspect: { type: 'boolean' }, help: { type: 'boolean' },
+			store: { type: 'string' }, 'from-store': { type: 'boolean' },
+		},
 	});
+	const fromStore = Boolean(values['from-store']);
+	if (fromStore && !values.store) throw new Error('--from-store reads the days saved by --store <dir>; give the directory.');
+	// A stored window is limited only by the history kept; a live one by Cloudflare's retention.
+	const maxDays = fromStore ? 3660 : RETENTION_DAYS;
 	const days = Number(positionals[0] ?? 7);
-	if (positionals.length > 1 || !Number.isInteger(days) || days < 1 || days > RETENTION_DAYS)
-		throw new Error(`Choose an integer number of days between 1 and ${RETENTION_DAYS}.`);
+	if (positionals.length > 1 || !Number.isInteger(days) || days < 1 || days > maxDays)
+		throw new Error(`Choose an integer number of days between 1 and ${maxDays}.`);
 	const nowMs = now.getTime();
+	const base = { ...values, store: values.store, fromStore, days };
+	if (fromStore) {
+		// Whole UTC days, ending at the start of --end's date (default: today, so the last day is yesterday).
+		const today = now.toISOString().slice(0, 10);
+		const endDate = values.end === undefined ? today : values.end.slice(0, 10);
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || !Number.isFinite(Date.parse(endDate)) || endDate > today)
+			throw new Error('--end must be a date (YYYY-MM-DD) no later than today.');
+		const startDate = shiftDate(endDate, -days);
+		return {
+			...base, from: `${startDate}T00:00:00Z`, to: `${endDate}T00:00:00Z`,
+			previous: { from: `${shiftDate(startDate, -days)}T00:00:00Z`, to: `${startDate}T00:00:00Z` },
+		};
+	}
 	// The default window ends at the start of the current UTC hour, so runs within the same hour agree.
 	const end = values.end === undefined ? Math.floor(nowMs / 3_600_000) * 3_600_000 : Date.parse(values.end);
 	if (!Number.isFinite(end) || end > nowMs) throw new Error('--end must be an ISO 8601 date-time no later than now.');
 	const start = end - days * DAY;
 	if (nowMs - start > KEPT) throw new Error('The window would start more than 31 days ago, beyond what Cloudflare keeps.');
 	const previous = nowMs - (start - days * DAY) <= KEPT ? { from: iso(start - days * DAY), to: iso(start) } : null;
-	return { ...values, days, from: iso(start), to: iso(end), previous };
+	return { ...base, from: iso(start), to: iso(end), previous };
 }
 
-export const USAGE = 'Usage: ooo traffic [days] [--end <ISO date-time>] [--output file.json] [--html file.html] [--inspect]';
+export const USAGE = 'Usage: ooo traffic [days] [--end <ISO date-time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]';
 
 export type Deps = { cloudflare?: CfApi; google?: GoogleApi; sitemaps?: typeof liveSitemaps; env?: Env; now?: Date };
 
@@ -458,17 +567,35 @@ export async function buildReport(config: Config, options: ReturnType<typeof par
 	} catch (error) {
 		sitemap = { error: `The live sitemap could not be read: ${(error as Error).message}` };
 	}
-	const [current, previous] = await Promise.all([
-		collect(api, ids, host, options.from, options.to, robotsPaths),
-		options.previous ? collect(api, ids, host, options.previous.from, options.previous.to, robotsPaths) : null,
-	]);
+	const collectWindow = (from: string, to: string) => collect(api, ids, host, from, to, robotsPaths);
+	const now = deps.now ?? new Date();
+	const saved = options.store ? await saveDays(collectWindow, options.store, host, now) : [];
+	let current: Raw;
+	let previous: Raw | null;
+	let missing: string[] = [];
+	if (options.fromStore) {
+		const cur = readDays(options.store!, host, windowDays(options.to.slice(0, 10), options.days));
+		if (!cur.raws.length) throw new Error(`No stored days fall in ${options.from} to ${options.to}; run with --store first.`);
+		missing = cur.missing;
+		current = mergeDays(cur.raws, options.from, options.to);
+		// The previous window is compared only when every one of its days is stored.
+		const prev = readDays(options.store!, host, windowDays(options.from.slice(0, 10), options.days));
+		previous = prev.missing.length ? null : mergeDays(prev.raws, options.previous!.from, options.previous!.to);
+	} else {
+		[current, previous] = await Promise.all([
+			collectWindow(options.from, options.to),
+			options.previous ? collectWindow(options.previous.from, options.previous.to) : null,
+		]);
+	}
 	const ctx: Context = { host, ...config.traffic };
 	return {
 		schemaVersion: 1,
-		checkedAt: (deps.now ?? new Date()).toISOString(),
+		checkedAt: now.toISOString(),
 		host,
 		days: options.days,
 		retentionDays: RETENTION_DAYS,
+		// Where the numbers came from: live from Cloudflare, or added up from stored days (with the days not stored).
+		source: options.fromStore ? { kind: 'store' as const, saved, missingDays: missing } : { kind: 'live' as const, saved },
 		...shape(current, previous, sitemap, ctx),
 		searchConsole: await searchConsole(config, Boolean(options.inspect), deps),
 	};
@@ -480,7 +607,9 @@ function print(r: TrafficReport) {
 	const was = (k: keyof typeof s) => (p ? ` (previous ${p[k] ?? '-'})` : '');
 	const top = <T>(rows: T[], n = 10) => rows.slice(0, n);
 	console.log(`${r.host}: ${r.from} to ${r.to} (${r.days} days, UTC)`);
-	console.log(`Sampling: zone requests ${sampleLabel(r.sampling.zone)}; Web Analytics ${sampleLabel(r.sampling.webAnalytics)}${r.previous ? `; previous window Web Analytics ${sampleLabel(r.previous.sampling.webAnalytics)}` : `; no previous window (it would start beyond the ${r.retentionDays}-day retention)`}`);
+	if (r.source.saved.length) console.log(`Stored ${r.source.saved.length} new day(s): ${r.source.saved.join(', ')}`);
+	if (r.source.kind === 'store') console.log(`Added up from stored days${r.source.missingDays?.length ? `; not stored, so not counted: ${r.source.missingDays.join(', ')}` : ''}`);
+	console.log(`Sampling: zone requests ${sampleLabel(r.sampling.zone)}; Web Analytics ${sampleLabel(r.sampling.webAnalytics)}${r.previous ? `; previous window Web Analytics ${sampleLabel(r.previous.sampling.webAnalytics)}` : `; no previous window (${r.source.kind === 'store' ? 'not every day of it is stored' : `it would start beyond the ${r.retentionDays}-day retention`})`}`);
 	if (r.truncated.length) console.log(`Incomplete (hit their row limit): ${r.truncated.join(', ')}`);
 	if (r.missingPageLoads) console.log('Web Analytics returned no page loads but did return Web Vitals: human numbers are missing, not zero.');
 	console.log(`\nPeople (Web Analytics): ${s.humanViews} page views${was('humanViews')}, ${s.humanVisits} visits${was('humanVisits')}, ${s.landings} landings from outside the site${s.outsideAudience == null ? '' : `, ${s.outsideAudience} from outside ${r.audience.join('/')}`}, ${s.aiReferrals} visits from AI assistants`);

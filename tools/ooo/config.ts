@@ -1,4 +1,4 @@
-// vendored from ooo v0.2.0 — do not edit here
+// vendored from ooo v0.3.0 — do not edit here
 // ooo.config.json: read once and validated here, so the commands can trust its types.
 import { readFileSync } from 'node:fs';
 

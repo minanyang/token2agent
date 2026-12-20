@@ -1,4 +1,4 @@
-// vendored from ooo v0.2.0 — do not edit here
+// vendored from ooo v0.3.0 — do not edit here
 // ooo: shared SEO checks for static sites. Runs on Node 24+ without a build step or dependencies.
 import { setDefaultResultOrder } from 'node:dns';
 import { parseArgs } from 'node:util';
@@ -14,9 +14,10 @@ Commands:
                                        submit changed URLs to IndexNow (exits 0 unless --strict)
   gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
                                        read-only Search Console report (key in GSC_SERVICE_ACCOUNT_JSON)
-  traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect]
+  traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]
                                        Cloudflare traffic report: people, bots, AI crawlers, scanners, Web Vitals,
-                                       plus Search Console when its key is set (token in CLOUDFLARE_API_TOKEN)
+                                       plus Search Console when its key is set (token in CLOUDFLARE_API_TOKEN);
+                                       --store saves each complete day, --from-store reports from the saved days
   sync <targetRepo> [--dest tools/ooo] [--forbid <text>]...
                                        copy this tool into a site repo
   version                              print the version
