@@ -1,4 +1,4 @@
-// vendored from ooo v0.3.0 — do not edit here
+// vendored from ooo v0.4.0 — do not edit here
 // The HTML version of `ooo traffic --output`: built from the report JSON alone, so the two always agree.
 import type { TrafficReport } from './traffic.ts';
 

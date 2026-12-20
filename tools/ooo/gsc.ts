@@ -1,4 +1,4 @@
-// vendored from ooo v0.3.0 — do not edit here
+// vendored from ooo v0.4.0 — do not edit here
 // ooo gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
 // Read-only Google Search Console report. The service-account key comes from GSC_SERVICE_ACCOUNT_JSON: the key's
 // JSON itself, or a path to the key file. Default window: 28 inclusive days ending three days before today in
@@ -6,7 +6,7 @@
 import { createSign } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import type { Config } from './config.ts';
+import type { Config, Env } from './config.ts';
 import { get, livePages } from './http.ts';
 
 export type Row = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
@@ -114,8 +114,8 @@ export function targetResults(config: Config, current: Pick<Period, 'pages' | 'q
 	});
 }
 
-function readKey(): { client_email: string; private_key: string; token_uri?: string } {
-	const raw = process.env[KEY_ENV]?.trim();
+function readKey(env: Env): { client_email: string; private_key: string; token_uri?: string } {
+	const raw = env[KEY_ENV]?.trim();
 	if (!raw) throw new Error(`Set ${KEY_ENV} to the service account's JSON key, or to the path of the key file.`);
 	// Error messages from readFileSync and JSON.parse can quote the input, which here is the key: never pass them on.
 	try {
@@ -125,8 +125,9 @@ function readKey(): { client_email: string; private_key: string; token_uri?: str
 	}
 }
 
-export async function googleClient(): Promise<Api> {
-	const key = readKey();
+/** A Search Console client from the key in `env` (default: this process's environment). */
+export async function googleClient(env: Env = process.env): Promise<Api> {
+	const key = readKey(env);
 	const tokenUrl = key.token_uri ?? 'https://oauth2.googleapis.com/token';
 	const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 	const now = Math.floor(Date.now() / 1000);

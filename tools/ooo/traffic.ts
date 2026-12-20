@@ -1,4 +1,4 @@
-// vendored from ooo v0.3.0 — do not edit here
+// vendored from ooo v0.4.0 — do not edit here
 // ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
@@ -529,12 +529,13 @@ export function parseOptions(args: string[], now = new Date()) {
 
 export const USAGE = 'Usage: ooo traffic [days] [--end <ISO date-time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]';
 
-export type Deps = { cloudflare?: CfApi; google?: GoogleApi; sitemaps?: typeof liveSitemaps; env?: Env; now?: Date };
+// offline: report from the store without calling Cloudflare at all (no token needed, nothing saved); the viewer uses it.
+export type Deps = { cloudflare?: CfApi; google?: GoogleApi; sitemaps?: typeof liveSitemaps; env?: Env; now?: Date; offline?: boolean };
 
 async function searchConsole(config: Config, inspect: boolean, deps: Deps) {
 	if (!deps.google && !(deps.env ?? process.env)[KEY_ENV]?.trim()) return { error: `${KEY_ENV} is not set.` };
 	try {
-		const api = deps.google ?? (await googleClient());
+		const api = deps.google ?? (await googleClient(deps.env ?? process.env));
 		return await gscReport(config, { ...gscOptions([], deps.now), compare: true, targets: config.gsc.targets.length > 0, inspect }, api);
 	} catch (error) {
 		return { error: `Search Console: ${(error as Error).message}` };
@@ -544,16 +545,21 @@ async function searchConsole(config: Config, inspect: boolean, deps: Deps) {
 export async function buildReport(config: Config, options: ReturnType<typeof parseOptions>, deps: Deps = {}): Promise<TrafficReport> {
 	const env = deps.env ?? process.env;
 	const host = new URL(config.origin).hostname;
-	let api = deps.cloudflare;
-	if (!api) {
-		const token = env[TOKEN_ENV]?.trim();
-		if (!token) throw new Error(`Set ${TOKEN_ENV} to a Cloudflare API token with Analytics Read on the zone and Account Analytics Read.`);
-		api = cloudflareClient(token);
+	if (deps.offline && !options.fromStore) throw new Error('An offline report can only be built from the store.');
+	let collectWindow = (_from: string, _to: string): Promise<Raw> => Promise.reject(new Error('offline'));
+	if (!deps.offline) {
+		let api = deps.cloudflare;
+		if (!api) {
+			const token = env[TOKEN_ENV]?.trim();
+			if (!token) throw new Error(`Set ${TOKEN_ENV} to a Cloudflare API token with Analytics Read on the zone and Account Analytics Read.`);
+			api = cloudflareClient(token);
+		}
+		const zone = await findZone(api, host);
+		const account = env[ACCOUNT_ENV]?.trim() || zone.account?.id;
+		if (!account) throw new Error(`The zone lookup did not name the account; set ${ACCOUNT_ENV}.`);
+		const ids = { zone: zone.id, account };
+		collectWindow = (from, to) => collect(api, ids, host, from, to, robotsPaths);
 	}
-	const zone = await findZone(api, host);
-	const account = env[ACCOUNT_ENV]?.trim() || zone.account?.id;
-	if (!account) throw new Error(`The zone lookup did not name the account; set ${ACCOUNT_ENV}.`);
-	const ids = { zone: zone.id, account };
 	const onOrigin = (url: string) => {
 		const u = new URL(url, config.origin);
 		return u.origin === config.origin ? [u.pathname] : [];
@@ -567,9 +573,8 @@ export async function buildReport(config: Config, options: ReturnType<typeof par
 	} catch (error) {
 		sitemap = { error: `The live sitemap could not be read: ${(error as Error).message}` };
 	}
-	const collectWindow = (from: string, to: string) => collect(api, ids, host, from, to, robotsPaths);
 	const now = deps.now ?? new Date();
-	const saved = options.store ? await saveDays(collectWindow, options.store, host, now) : [];
+	const saved = options.store && !deps.offline ? await saveDays(collectWindow, options.store, host, now) : [];
 	let current: Raw;
 	let previous: Raw | null;
 	let missing: string[] = [];

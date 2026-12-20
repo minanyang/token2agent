@@ -1,4 +1,4 @@
-// vendored from ooo v0.3.0 — do not edit here
+// vendored from ooo v0.4.0 — do not edit here
 // ooo: shared SEO checks for static sites. Runs on Node 24+ without a build step or dependencies.
 import { setDefaultResultOrder } from 'node:dns';
 import { parseArgs } from 'node:util';
@@ -18,6 +18,8 @@ Commands:
                                        Cloudflare traffic report: people, bots, AI crawlers, scanners, Web Vitals,
                                        plus Search Console when its key is set (token in CLOUDFLARE_API_TOKEN);
                                        --store saves each complete day, --from-store reports from the saved days
+  view --store <dir> [--host 127.0.0.1] [--port 8767]
+                                       read-only page over this site's stored days, until stopped (no token)
   sync <targetRepo> [--dest tools/ooo] [--forbid <text>]...
                                        copy this tool into a site repo
   version                              print the version
@@ -88,11 +90,16 @@ async function main(argv: string[]): Promise<number> {
 			}
 		}
 		case 'gsc':
-		case 'traffic': {
-			// gsc and traffic have their own options; take the common ones out first.
+		case 'traffic':
+		case 'view': {
+			// gsc, traffic and view have their own options; take the common ones out first.
 			const { values } = parseArgs({ args: rest, allowPositionals: true, strict: false, options: common });
 			if (values.ipv4first) setDefaultResultOrder('ipv4first');
 			const own = rest.filter((arg, i) => !['--config', '--ipv4first'].includes(arg) && rest[i - 1] !== '--config' && !arg.startsWith('--config='));
+			if (command === 'view') {
+				const { runView } = await import('./view.ts');
+				return runView(loadConfig(String(values.config)), own);
+			}
 			if (command === 'traffic') {
 				const { runTraffic } = await import('./traffic.ts');
 				return runTraffic(loadConfig(String(values.config)), own);
