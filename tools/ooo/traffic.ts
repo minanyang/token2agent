@@ -1,12 +1,12 @@
 // vendored from ooo v0.4.0 — do not edit here
-// ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]
+// ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
 // that reached the edge, split into verified bots (by category and name, with crawl patterns and sitemap coverage),
 // scanners and unverified agents. Search Console (gsc.ts) is added when its key is set.
 // The token comes from CLOUDFLARE_API_TOKEN (Analytics Read on the zone and on the account); the account comes from the
 // zone, or from CLOUDFLARE_ACCOUNT_ID. Free-plan data goes back about 30 days, and adaptive counts can be sampled.
-// --store keeps one file per complete UTC day, so history outlives that retention: see the store section below.
+// --save keeps one file per complete UTC day, so history outlives that retention: see the store section below.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -409,6 +409,9 @@ export type StoredDay = { schemaVersion: 1; host: string; date: string; collecte
 
 const dayFile = (dir: string, date: string) => join(dir, `${date}.json`);
 
+/** Where a site keeps its days unless --store says otherwise: .ooo/traffic/daily next to its ooo.config.json. */
+export const defaultStore = (config: Config) => join(config.dir, '.ooo', 'traffic', 'daily');
+
 /** The complete UTC days still inside retention, oldest first, ending with yesterday. */
 export function retainedDays(now: Date): string[] {
 	const today = now.toISOString().slice(0, 10);
@@ -426,6 +429,8 @@ export async function saveDays(
 	now: Date,
 ): Promise<string[]> {
 	mkdirSync(dir, { recursive: true });
+	// The store is local data, never source: a .gitignore of its own keeps it out of git wherever it is.
+	if (!existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), '*\n');
 	const saved: string[] = [];
 	for (const date of retainedDays(now)) {
 		const file = dayFile(dir, date);
@@ -494,18 +499,19 @@ export function parseOptions(args: string[], now = new Date()) {
 		allowPositionals: true,
 		options: {
 			end: { type: 'string' }, output: { type: 'string' }, html: { type: 'string' }, inspect: { type: 'boolean' }, help: { type: 'boolean' },
-			store: { type: 'string' }, 'from-store': { type: 'boolean' },
+			save: { type: 'boolean' }, 'from-store': { type: 'boolean' }, store: { type: 'string' },
 		},
 	});
 	const fromStore = Boolean(values['from-store']);
-	if (fromStore && !values.store) throw new Error('--from-store reads the days saved by --store <dir>; give the directory.');
+	const save = Boolean(values.save);
+	if (values.store !== undefined && !save && !fromStore) throw new Error('--store <dir> only says where --save and --from-store keep the days.');
 	// A stored window is limited only by the history kept; a live one by Cloudflare's retention.
 	const maxDays = fromStore ? 3660 : RETENTION_DAYS;
 	const days = Number(positionals[0] ?? 7);
 	if (positionals.length > 1 || !Number.isInteger(days) || days < 1 || days > maxDays)
 		throw new Error(`Choose an integer number of days between 1 and ${maxDays}.`);
 	const nowMs = now.getTime();
-	const base = { ...values, store: values.store, fromStore, days };
+	const base = { ...values, store: values.store, save, fromStore, days };
 	if (fromStore) {
 		// Whole UTC days, ending at the start of --end's date (default: today, so the last day is yesterday).
 		const today = now.toISOString().slice(0, 10);
@@ -527,7 +533,7 @@ export function parseOptions(args: string[], now = new Date()) {
 	return { ...base, from: iso(start), to: iso(end), previous };
 }
 
-export const USAGE = 'Usage: ooo traffic [days] [--end <ISO date-time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]';
+export const USAGE = 'Usage: ooo traffic [days] [--end <ISO date-time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]';
 
 // offline: report from the store without calling Cloudflare at all (no token needed, nothing saved); the viewer uses it.
 export type Deps = { cloudflare?: CfApi; google?: GoogleApi; sitemaps?: typeof liveSitemaps; env?: Env; now?: Date; offline?: boolean };
@@ -574,17 +580,18 @@ export async function buildReport(config: Config, options: ReturnType<typeof par
 		sitemap = { error: `The live sitemap could not be read: ${(error as Error).message}` };
 	}
 	const now = deps.now ?? new Date();
-	const saved = options.store && !deps.offline ? await saveDays(collectWindow, options.store, host, now) : [];
+	const store = options.store ?? defaultStore(config);
+	const saved = options.save && !deps.offline ? await saveDays(collectWindow, store, host, now) : [];
 	let current: Raw;
 	let previous: Raw | null;
 	let missing: string[] = [];
 	if (options.fromStore) {
-		const cur = readDays(options.store!, host, windowDays(options.to.slice(0, 10), options.days));
-		if (!cur.raws.length) throw new Error(`No stored days fall in ${options.from} to ${options.to}; run with --store first.`);
+		const cur = readDays(store, host, windowDays(options.to.slice(0, 10), options.days));
+		if (!cur.raws.length) throw new Error(`No stored days fall in ${options.from} to ${options.to} in ${store}; save some with --save first.`);
 		missing = cur.missing;
 		current = mergeDays(cur.raws, options.from, options.to);
 		// The previous window is compared only when every one of its days is stored.
-		const prev = readDays(options.store!, host, windowDays(options.from.slice(0, 10), options.days));
+		const prev = readDays(store, host, windowDays(options.from.slice(0, 10), options.days));
 		previous = prev.missing.length ? null : mergeDays(prev.raws, options.previous!.from, options.previous!.to);
 	} else {
 		[current, previous] = await Promise.all([

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Save each complete UTC day of Cloudflare traffic in reports/analytics/daily/ (git-ignored), so the history outlives
-# Cloudflare's ~30 days and every day stays exact: Cloudflare keeps full detail for only about a week.
+# Save each complete UTC day of Cloudflare traffic in .ooo/traffic/daily/ (ooo's default store, git-ignored),
+# so the history outlives Cloudflare's ~30 days and every day stays exact: full detail lasts only about a week.
 # Run daily on an always-on machine; --install adds a launchd job (09:30 local time), --uninstall removes it.
 # Reads the token from CLOUDFLARE_API_TOKEN or ~/.config/ooo/cf-analytics-token (Analytics Read only).
 # Usage: scripts/traffic-daily.sh [--install | --uninstall]
@@ -42,4 +42,4 @@ echo "== $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # Keep the vendored tool current; this checkout is only read. A failed pull still saves the day with the tool as is.
 git pull -q --ff-only || echo "git pull failed; using the checked-out tool"
 CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-$(cat "$HOME/.config/ooo/cf-analytics-token")} \
-  node tools/ooo/cli.ts traffic 7 --store reports/analytics/daily --from-store
+  node tools/ooo/cli.ts traffic 7 --save --from-store

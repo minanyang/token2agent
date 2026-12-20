@@ -1,6 +1,7 @@
 // vendored from ooo v0.4.0 — do not edit here
 // ooo.config.json: read once and validated here, so the commands can trust its types.
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
 export type GscTarget = { topic: string; language: string; page: string; keywords: string[] };
 
@@ -28,6 +29,8 @@ export type Config = {
 	};
 	gsc: { property: string; targets: GscTarget[] };
 	traffic: { audience: string[]; homePaths: string[]; pathGroups: [string, RegExp][] };
+	/** The directory of the config file: per-site data such as the traffic store lives under it by default. */
+	dir: string;
 };
 
 type Json = Record<string, unknown>;
@@ -151,6 +154,7 @@ export function parseConfig(raw: unknown, path = 'ooo.config.json'): Config {
 		[name, r.regex(r.string(groups, name, 'config.traffic.pathGroups'), `config.traffic.pathGroups.${name}`) ?? /$^/]);
 
 	const config: Config = {
+		dir: dirname(resolve(path)),
 		origin: parsedOrigin,
 		locales: r.strings(top, 'locales', 'config'),
 		keyPages: keyPages.length ? keyPages : ['/'],

@@ -14,11 +14,12 @@ Commands:
                                        submit changed URLs to IndexNow (exits 0 unless --strict)
   gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
                                        read-only Search Console report (key in GSC_SERVICE_ACCOUNT_JSON)
-  traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--store <dir> [--from-store]]
+  traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]
                                        Cloudflare traffic report: people, bots, AI crawlers, scanners, Web Vitals,
                                        plus Search Console when its key is set (token in CLOUDFLARE_API_TOKEN);
-                                       --store saves each complete day, --from-store reports from the saved days
-  view --store <dir> [--host 127.0.0.1] [--port 8767]
+                                       --save keeps each complete day, --from-store reports from the kept days
+                                       (in .ooo/traffic/daily next to the config, or --store <dir>)
+  view [--store <dir>] [--host 127.0.0.1] [--port 8767]
                                        read-only page over this site's stored days, until stopped (no token)
   sync <targetRepo> [--dest tools/ooo] [--forbid <text>]...
                                        copy this tool into a site repo

@@ -1,6 +1,6 @@
 // vendored from ooo v0.4.0 — do not edit here
-// ooo view --store <dir> [--host 127.0.0.1] [--port 8767]
-// A small read-only page over one site's daily traffic store (`ooo traffic --store`): pick a window and get the same
+// ooo view [--store <dir>] [--host 127.0.0.1] [--port 8767]
+// A small read-only page over one site's daily traffic store (`ooo traffic --save`): pick a window and get the same
 // report as `ooo traffic --html`, added up from the stored days. It never calls Cloudflare, so it needs no token;
 // Search Console is fetched live when GSC_SERVICE_ACCOUNT_JSON is set. Run it where the store is, from the site's
 // repo, and stop it when done; bind it to 127.0.0.1 and reach it from elsewhere through an SSH tunnel.
@@ -8,7 +8,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { parseArgs } from 'node:util';
 import type { Config } from './config.ts';
-import { buildReport, type Deps, parseOptions } from './traffic.ts';
+import { buildReport, type Deps, defaultStore, parseOptions } from './traffic.ts';
 import { renderHtml } from './traffic-html.ts';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -78,7 +78,7 @@ export function startServer(config: Config, store: string, host: string, port: n
 	}).listen(port, host);
 }
 
-export const USAGE = 'Usage: ooo view --store <dir> [--host 127.0.0.1] [--port 8767]';
+export const USAGE = 'Usage: ooo view [--store <dir>] [--host 127.0.0.1] [--port 8767]';
 
 export async function runView(config: Config, args: string[]): Promise<number> {
 	const { values } = parseArgs({
@@ -89,12 +89,12 @@ export async function runView(config: Config, args: string[]): Promise<number> {
 		console.log(USAGE);
 		return 0;
 	}
-	if (!values.store) throw new Error(USAGE);
+	const store = values.store ?? defaultStore(config);
 	const port = Number(values.port);
 	if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('--port must be a port number.');
-	const server = startServer(config, values.store, values.host, port);
+	const server = startServer(config, store, values.host, port);
 	await new Promise<void>((ok, fail) => server.once('listening', ok).once('error', fail));
-	const dates = storedDates(values.store);
+	const dates = storedDates(store);
 	console.log(`ooo view: http://${values.host}:${port}/ (${new URL(config.origin).hostname}, ${dates.length} stored days; Ctrl-C stops it)`);
 	await new Promise(() => {}); // serve until stopped
 	return 0;

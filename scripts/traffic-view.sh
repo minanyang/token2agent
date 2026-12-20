@@ -9,7 +9,7 @@ PORT=8768
 if [ "${1:-}" = --here ]; then
   cd "$(dirname "$0")/.."
   GSC_SERVICE_ACCOUNT_JSON=${GSC_SERVICE_ACCOUNT_JSON:-$HOME/.config/ooo/gsc-sa.json} \
-    exec node tools/ooo/cli.ts view --store reports/analytics/daily --port "$PORT"
+    exec node tools/ooo/cli.ts view --port "$PORT"
 fi
 echo "Opening http://localhost:$PORT/ in a moment; Ctrl-C stops the viewer."
 (sleep 3 && open "http://localhost:$PORT/") &
