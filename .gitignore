@@ -26,7 +26,7 @@ pnpm-debug.log*
 # Playwright MCP screenshots and snapshots
 .playwright-mcp/
 
-# generated analytics reports (scripts/analytics.mjs)
+# generated traffic reports (pnpm traffic)
 reports/
 
 # Lighthouse CI output (lighthouserc.json)

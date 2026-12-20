@@ -155,5 +155,18 @@
         ]
       }
     ]
+  },
+  "traffic": {
+    "audience": [],
+    "homePaths": [
+      "/",
+      "/en/",
+      "/zh-cn/"
+    ],
+    "pathGroups": {
+      "Traditional Chinese": "^/(?!en/|zh-cn/)",
+      "Simplified Chinese": "^/zh-cn/",
+      "English": "^/en/"
+    }
   }
 }

@@ -75,7 +75,7 @@ function markdownPath(pathname: string): string {
 	return `${page}.md`;
 }
 
-// One data point per request for scripts/analytics.mjs; no IP address is stored. Read with the SQL API, where blob1..9
+// One data point per request for scripts/worker-log.mjs; no IP address is stored. Read with the SQL API, where blob1..9
 // and double1 follow the order below.
 function record(env: Env, request: Request, response: Response, served: string): void {
 	if (!env.TRAFFIC) return;

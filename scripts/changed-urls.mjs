@@ -8,7 +8,6 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { sitemapLocs } from './analytics.mjs';
 
 const host = 'token2agent.com';
 const docs = 'src/content/docs/';
@@ -31,6 +30,9 @@ export function changedUrls(files) {
 		),
 	];
 }
+
+/** The <loc> values of a sitemap, unescaped. */
+export const sitemapLocs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replaceAll('&amp;', '&'));
 
 /** Every page in the built sitemaps (sitemap-0.xml, …), which is what was just deployed. */
 function builtSitemapUrls(dist = 'dist') {

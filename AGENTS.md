@@ -8,14 +8,19 @@ English edition rules: templates/translation-en.md.
 ```sh
 pnpm build && pnpm check:sources && pnpm check:links && pnpm check:zh-cn   # same gate as CI
 pnpm check:html                                        # page metadata, JSON-LD, full name (GitHub Actions, with Lighthouse)
-node --test scripts/*.test.mjs                         # script tests (analytics, changed URLs, zh-cn, git dates)
+node --test scripts/*.test.mjs                         # script tests (Worker log, changed URLs, zh-cn, git dates)
 ```
 
 After each production deploy, `pnpm deploy:ci` runs `ooo smoke` against the live site; a failure there
 means the deploy is live but broken (missing server-rendered text, a wrong redirect or status).
 
-`check:html`, `smoke`, `indexnow` and `search-console` run `tools/ooo`, a vendored copy of a shared tool configured
+`check:html`, `smoke`, `indexnow`, `search-console` and `traffic` run `tools/ooo`, a vendored copy of a shared tool configured
 by `ooo.config.json`. Don't edit `tools/ooo`; change the config, or the tool upstream and sync it again.
+
+Owner-only reports, read-only: `pnpm traffic [days]` (Cloudflare traffic plus Search Console, HTML and JSON in
+`reports/analytics/`), `pnpm search-console`, and `pnpm worker-log [days]` (what the site Worker served, from Workers
+Analytics Engine). They read `~/.config/ooo/cf-analytics-token` and `~/.config/ooo/gsc-sa.json` unless
+`CLOUDFLARE_API_TOKEN` or `GSC_SERVICE_ACCOUNT_JSON` is set.
 
 ## Rules not obvious from the code
 
