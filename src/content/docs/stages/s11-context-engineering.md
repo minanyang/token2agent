@@ -2,7 +2,7 @@
 title: S11 Context engineering
 head:
   - tag: title
-    content: Context engineering 教學：context 放什麼、token 預算與 prompt caching（S11）｜Token2Agent
+    content: Context engineering 教學：放什麼、token 預算與 prompt caching（S11）｜Token2Agent
 description: Context engineering 教學：決定一次呼叫該放什麼進 context，怎麼排序、截斷與摘要、訂出 token 預算，認出 context 失效的類型，並用 prompt caching 省下成本與延遲。
 sidebar:
   order: 11

@@ -2,7 +2,7 @@
 title: S11 Context Engineering
 head:
   - tag: title
-    content: "Context Engineering: What to Include, Token Budgets and Prompt Caching (S11) | Token2Agent"
+    content: "Context Engineering: Token Budgets and Prompt Caching (S11) | Token2Agent"
 description: A context engineering tutorial — decide what goes into the context for a call, how to order, truncate and summarize it, set token budgets, recognize the ways context fails, and use prompt caching to cut cost and latency.
 sidebar:
   order: 11
