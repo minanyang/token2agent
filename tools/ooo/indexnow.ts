@@ -1,4 +1,4 @@
-// vendored from ooo v0.4.0 — do not edit here
+// vendored from ooo v0.5.0 — do not edit here
 // ooo indexnow [url ...] [--file list.txt] [--sitemap] [--dry-run] [--strict]
 // Tells IndexNow engines which pages changed. The key is public by design: engines check it against /<key>.txt.
 // Never fails the caller unless --strict: a failed ping must not fail a deploy.

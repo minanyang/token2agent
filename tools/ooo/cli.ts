@@ -1,4 +1,4 @@
-// vendored from ooo v0.4.0 — do not edit here
+// vendored from ooo v0.5.0 — do not edit here
 // ooo: shared SEO checks for static sites. Runs on Node 24+ without a build step or dependencies.
 import { setDefaultResultOrder } from 'node:dns';
 import { parseArgs } from 'node:util';

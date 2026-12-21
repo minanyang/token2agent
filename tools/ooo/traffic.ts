@@ -1,4 +1,4 @@
-// vendored from ooo v0.4.0 — do not edit here
+// vendored from ooo v0.5.0 — do not edit here
 // ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
@@ -362,6 +362,8 @@ export function shape(d: Raw, prev: Raw | null, sitemap: Sitemap, ctx: Context) 
 		sampling: sampling(d),
 		truncated: d.truncated,
 		missingPageLoads: missingPageLoads(d),
+		// The stored days that lack page loads, when the window was added up from the store.
+		missingPageLoadDays: (d.missingDays ?? []) as string[],
 		summary: summary(d, ctx),
 		previous: prev && { from: prev.from, to: prev.to, sampling: sampling(prev), truncated: prev.truncated, missingPageLoads: missingPageLoads(prev), summary: summary(prev, ctx) },
 		audience: ctx.audience,
@@ -422,6 +424,11 @@ export function retainedDays(now: Date): string[] {
 export const windowDays = (end: string, days: number) => Array.from({ length: days }, (_, i) => shiftDate(end, i - days));
 
 /** Saves every retained day the store lacks, one day per query pair; returns the dates saved. */
+const RECHECK_DAYS = 7;
+const coarseness = (d: Raw) => Math.max(...Object.values(sampling(d)).map((n) => n ?? 1));
+// About 1 in 1.0x is Cloudflare's normal near-exact answer; 1 in 2 or coarser is worth asking again.
+const rough = (d: Raw) => coarseness(d) >= 2 || missingPageLoads(d);
+
 export async function saveDays(
 	collectDay: (from: string, to: string) => Promise<Raw>,
 	dir: string,
@@ -432,10 +439,18 @@ export async function saveDays(
 	// The store is local data, never source: a .gitignore of its own keeps it out of git wherever it is.
 	if (!existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), '*\n');
 	const saved: string[] = [];
+	const recent = new Set(retainedDays(now).slice(-RECHECK_DAYS));
 	for (const date of retainedDays(now)) {
 		const file = dayFile(dir, date);
-		if (existsSync(file)) continue;
+		let old: Raw | null = null;
+		if (existsSync(file)) {
+			// A day queried soon after it ends can come back sampled; Cloudflare answers exactly for about a week,
+			// so a recent day saved coarsely sampled (or without page loads) is asked again and kept if the answer is no coarser.
+			old = (JSON.parse(readFileSync(file, 'utf8')) as StoredDay).raw;
+			if (!recent.has(date) || !rough(old)) continue;
+		}
 		const raw = await collectDay(`${date}T00:00:00Z`, `${shiftDate(date, 1)}T00:00:00Z`);
+		if (old && coarseness(raw) > coarseness(old)) continue;
 		const day: StoredDay = { schemaVersion: 1, host, date, collectedAt: now.toISOString(), raw };
 		// Write then rename, so an interrupted run never leaves a half-written day that would be skipped forever.
 		writeFileSync(`${file}.tmp`, JSON.stringify(day) + '\n');
@@ -552,8 +567,10 @@ export async function buildReport(config: Config, options: ReturnType<typeof par
 	const env = deps.env ?? process.env;
 	const host = new URL(config.origin).hostname;
 	if (deps.offline && !options.fromStore) throw new Error('An offline report can only be built from the store.');
+	// Reading the store without saving needs nothing from Cloudflare, so it needs no token either.
+	const offline = deps.offline || (options.fromStore && !options.save);
 	let collectWindow = (_from: string, _to: string): Promise<Raw> => Promise.reject(new Error('offline'));
-	if (!deps.offline) {
+	if (!offline) {
 		let api = deps.cloudflare;
 		if (!api) {
 			const token = env[TOKEN_ENV]?.trim();
@@ -581,7 +598,7 @@ export async function buildReport(config: Config, options: ReturnType<typeof par
 	}
 	const now = deps.now ?? new Date();
 	const store = options.store ?? defaultStore(config);
-	const saved = options.save && !deps.offline ? await saveDays(collectWindow, store, host, now) : [];
+	const saved = options.save && !offline ? await saveDays(collectWindow, store, host, now) : [];
 	let current: Raw;
 	let previous: Raw | null;
 	let missing: string[] = [];
@@ -623,7 +640,7 @@ function print(r: TrafficReport) {
 	if (r.source.kind === 'store') console.log(`Added up from stored days${r.source.missingDays?.length ? `; not stored, so not counted: ${r.source.missingDays.join(', ')}` : ''}`);
 	console.log(`Sampling: zone requests ${sampleLabel(r.sampling.zone)}; Web Analytics ${sampleLabel(r.sampling.webAnalytics)}${r.previous ? `; previous window Web Analytics ${sampleLabel(r.previous.sampling.webAnalytics)}` : `; no previous window (${r.source.kind === 'store' ? 'not every day of it is stored' : `it would start beyond the ${r.retentionDays}-day retention`})`}`);
 	if (r.truncated.length) console.log(`Incomplete (hit their row limit): ${r.truncated.join(', ')}`);
-	if (r.missingPageLoads) console.log('Web Analytics returned no page loads but did return Web Vitals: human numbers are missing, not zero.');
+	if (r.missingPageLoads) console.log(`Web Analytics returned no page loads but did return Web Vitals${r.missingPageLoadDays.length ? ` on ${r.missingPageLoadDays.join(', ')}` : ''}: human numbers are missing, not zero.`);
 	console.log(`\nPeople (Web Analytics): ${s.humanViews} page views${was('humanViews')}, ${s.humanVisits} visits${was('humanVisits')}, ${s.landings} landings from outside the site${s.outsideAudience == null ? '' : `, ${s.outsideAudience} from outside ${r.audience.join('/')}`}, ${s.aiReferrals} visits from AI assistants`);
 	console.log(`All requests: ${s.requests}${was('requests')}; verified bots ${s.verifiedBots}, AI ${s.aiBots} (${s.aiHtml} HTML pages); scanners ${s.scans}; 4xx ${s.status4xx}`);
 	console.log('\nWhat the requests are (requests / HTML)');
