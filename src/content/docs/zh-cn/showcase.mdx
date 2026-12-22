@@ -5,6 +5,7 @@ head:
   - tag: title
     content: 分享你的 LLM 应用与 AI agent 项目｜Token2Agent
 description: 用 LLM 做了应用或 AI agent？在这里分享你的项目：怎么开 PR 投稿、要填哪些字段、收录条件是什么。任何人都可以分享，不限有没有走过这份路线。
+tableOfContents: false
 ---
 
 import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
@@ -12,6 +13,9 @@ import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
 这里展示项目作者自己投稿的 LLM 应用与 agent。没有走过这份路线，也可以分享自己的作品。每个项目都会标出相关章节，想了解用到的技术，可以连过去阅读。
 
 <ShowcaseGrid />
+
+<details>
+<summary>想分享你的项目？看投稿方式与收录条件</summary>
 
 ## 怎么分享
 
@@ -29,6 +33,8 @@ import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
 | `author` | 你的名字或暱称，40 字以内 |
 | `authorUrl` | 选填：你的个人页面 |
 | `stages` | 选填：用到哪几章的主题，填章号（0–19），最多 6 个 |
+| `image` | 选填：项目截屏，放在 YAML 旁边，宽高比 2:1（例如 1280×640，可以直接用 repo 的 social preview），500 KB 以内；没附图会显示以项目名称产生的占位图 |
+| `imageAlt` | 有附图时必填：描述图片内容，150 字以内 |
 | `added` | 开 PR 的日期 |
 
 ## 收录条件
@@ -37,6 +43,9 @@ import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
 - 和 LLM 应用或 agent 有关，打开链接就看得到它做什么：repo 有 README，或有可以试用的页面。
 - 不收：纯广告或联盟链接、要求输入账号密码或付款数据才能看介绍的页面、内容违法或侵权的项目。
 - 链接失效或项目明显停止维护时，可能会被移除；修好后可以再开 PR。
-- 送出 PR 即同意这个网站展示你填的名称、介绍、链接与作者名称；你的项目维持它自己的授权。
+- 附上的图片必须是你有权使用的，例如自己项目的截屏。
+- 送出 PR 即同意这个网站展示你填的名称、介绍、链接、作者名称与图片；你的项目维持它自己的授权。
 
 不要求附上评估数字。如果你的项目有 eval 结果、trace 或成本记录，写在 README 里会让别人更容易从中学习（做法见 [S19 真实 agent 系统与毕业专题](/zh-cn/stages/s19-capstone/)）。
+
+</details>

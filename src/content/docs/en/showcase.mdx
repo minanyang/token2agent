@@ -4,6 +4,7 @@ head:
   - tag: title
     content: Share Your LLM App or AI Agent Project | Token2Agent
 description: "Built an LLM app or AI agent? Share your project here: how to submit it with a PR, which fields to fill in and what gets listed. Anyone can share, whether or not they followed this roadmap."
+tableOfContents: false
 ---
 
 import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
@@ -11,6 +12,9 @@ import ShowcaseGrid from '../../../components/ShowcaseGrid.astro';
 Explore LLM apps and agents submitted by their own authors. You can submit your own project without having followed this roadmap. Each listing links to chapters covering the techniques it uses.
 
 <ShowcaseGrid />
+
+<details>
+<summary>Want to share your project? How to submit it and what gets listed</summary>
 
 ## How to share
 
@@ -28,6 +32,8 @@ One file per project, with only these fields:
 | `author` | Your name or handle, 40 characters max |
 | `authorUrl` | Optional: your personal page |
 | `stages` | Optional: which chapters' topics it uses, as chapter numbers (0–19), up to 6 |
+| `image` | Optional: a screenshot placed next to the YAML file, 2:1 (for example 1280×640; your repo's social preview works), 500 KB max. Without one, the card shows a placeholder made from the project name |
+| `imageAlt` | Required with an image: what the image shows, 150 characters max |
 | `added` | The date you open the PR |
 
 ## What gets listed
@@ -36,6 +42,9 @@ One file per project, with only these fields:
 - It's about LLM apps or agents, and opening the link shows what it does: the repo has a README, or there's a page where it can be tried.
 - Not accepted: pure ads or affiliate links, pages that ask for login credentials or payment details before showing the project, and projects with illegal or infringing content.
 - Projects with dead links or that are clearly no longer maintained may be removed; once fixed, you can open a new PR.
-- By submitting a PR you agree that this site may display the name, summary, links and author name you provided; your project keeps its own license.
+- Any image must be one you have the right to use, such as a screenshot of your own project.
+- By submitting a PR you agree that this site may display the name, summary, links, author name and image you provided; your project keeps its own license.
 
 Eval numbers aren't required. If your project has eval results, traces or cost logs, putting them in the README makes it easier for others to learn from it (see [S19 Real Agent Systems and the Capstone](/en/stages/s19-capstone/) for how).
+
+</details>

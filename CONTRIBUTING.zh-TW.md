@@ -10,7 +10,7 @@
 2. 把 `src/data/showcase/_template.yaml` 複製成 `src/data/showcase/你的專案名.yaml`（小寫英文與連字號），照檔案裡的註解填好。
 3. 開一個 Pull Request，標題寫「分享：專案名」。
 
-收錄條件見網站的[專案分享](https://token2agent.com/showcase/)頁。送出 PR 即同意本網站展示你填的名稱、介紹、連結與作者名稱；你的專案維持它自己的授權。
+收錄條件見網站的[專案分享](https://token2agent.com/showcase/)頁。可以選擇在 YAML 旁邊附一張 2:1 的截圖，圖片必須是你有權使用的。送出 PR 即同意本網站展示你填的名稱、介紹、連結、作者名稱與圖片；你的專案維持它自己的授權。
 
 ## 回報問題
 

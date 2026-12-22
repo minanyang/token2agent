@@ -7,3 +7,6 @@ author: 你的名字 # up to 40 characters
 authorUrl: https://github.com/your-name # optional
 stages: [9, 12, 13] # optional: the stages (0-19) whose topics the project uses, up to 6
 added: 2026-11-07 # the day you open the PR
+# Optional picture, 2:1 (e.g. 1280x640, your repo's social preview works), up to 500 KB, saved next to this file.
+# image: ./your-project.png
+# imageAlt: 專案畫面：左邊是筆記列表，右邊是附引用的回答 # required with image, up to 150 characters

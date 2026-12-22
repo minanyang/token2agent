@@ -10,7 +10,7 @@ Thanks for helping out. This guide covers how to share your project, report prob
 2. Copy `src/data/showcase/_template.yaml` to `src/data/showcase/your-project.yaml` (lowercase letters and hyphens) and fill it in following the comments. The name and summary can be in English.
 3. Open a pull request titled "Showcase: project name".
 
-The criteria are on the [showcase](https://token2agent.com/en/showcase/) page. By opening the PR you agree that the site may display the name, summary, links and author name you provide; your project keeps its own license.
+The criteria are on the [showcase](https://token2agent.com/en/showcase/) page. You can add an optional 2:1 screenshot next to the YAML file; it must be an image you have the right to use. By opening the PR you agree that the site may display the name, summary, links, author name and image you provide; your project keeps its own license.
 
 ## Report a problem
 

@@ -1,6 +1,7 @@
 ---
 // Lists shared projects from src/data/showcase, newest first; each stage tag links back to its lecture.
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import { getStageEntries, t, toLang } from '../i18n';
 
 const lang = toLang(Astro.locals.starlightRoute.lang);
@@ -21,6 +22,13 @@ const stageTitles = new Map(
 		<ul class="showcase not-content" role="list">
 			{projects.map(({ data }) => (
 				<li class="card">
+					{data.image ? (
+						<Image class="cover" src={data.image} alt={data.imageAlt ?? ''} width={640} height={320} fit="cover" />
+					) : (
+						<div class="cover placeholder" aria-hidden="true">
+							<span>{data.name}</span>
+						</div>
+					)}
 					<a class="name" href={data.url} rel="noopener ugc">
 						{data.name}
 					</a>
@@ -72,9 +80,35 @@ const stageTitles = new Map(
 		border: 1px solid var(--sl-color-gray-5);
 		border-radius: 0.5rem;
 	}
+	.cover {
+		display: block;
+		width: calc(100% + 2rem);
+		max-width: none;
+		height: auto;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		margin: -0.9rem -1rem 0.3rem;
+		border-radius: 0.5rem 0.5rem 0 0;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	.placeholder {
+		display: grid;
+		place-items: center;
+		padding: 1rem;
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+		font-weight: 600;
+		font-size: var(--sl-text-xl);
+		line-height: 1.2;
+		text-align: center;
+	}
 	.name {
 		font-weight: 600;
 		color: var(--sl-color-white);
+	}
+	.author a,
+	.stages a {
+		color: var(--sl-color-text-accent);
 	}
 	.summary,
 	.author,
