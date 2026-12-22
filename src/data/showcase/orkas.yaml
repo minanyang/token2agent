@@ -1,0 +1,7 @@
+name: Orkas
+summary: Desktop workspace that coordinates AI agents and schedules repeatable tasks in local projects.
+url: https://github.com/Orkas-AI/Orkas
+author: Orkas AI team
+authorUrl: https://github.com/Orkas-AI
+stages: [7, 12, 13, 15]
+added: 2026-12-22
