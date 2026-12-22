@@ -1,0 +1,7 @@
+name: Agent Handoff Check
+summary: Swap one record in an agent handoff to spot a circular claim or a receipt for the wrong revision.
+url: https://github.com/shizhen-yi/agent-handoff-check
+author: Zack Shi
+authorUrl: https://github.com/shizhen-yi
+stages: [14, 15]
+added: 2026-12-20
