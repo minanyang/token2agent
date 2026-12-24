@@ -1,4 +1,4 @@
-// vendored from ooo v0.5.0 — do not edit here
+// vendored from ooo v0.6.0 — do not edit here
 // ooo view [--store <dir>] [--host 127.0.0.1] [--port 8767]
 // A small read-only page over one site's daily traffic store (`ooo traffic --save`): pick a window and get the same
 // report as `ooo traffic --html`, added up from the stored days. It never calls Cloudflare, so it needs no token;

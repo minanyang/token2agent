@@ -1,4 +1,4 @@
-// vendored from ooo v0.5.0 — do not edit here
+// vendored from ooo v0.6.0 — do not edit here
 // ooo check <distDir> [--live <baseUrl>]: post-build checks of every page, and of every file for forbidden strings.
 // Errors exit 1; warnings never fail. With --live, the pages listed in dist are fetched from the live site instead.
 import { readdirSync, readFileSync, statSync } from 'node:fs';

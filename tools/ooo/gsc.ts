@@ -1,4 +1,4 @@
-// vendored from ooo v0.5.0 — do not edit here
+// vendored from ooo v0.6.0 — do not edit here
 // ooo gsc [days] [--targets] [--inspect] [--end YYYY-MM-DD] [--output file.json]
 // Read-only Google Search Console report. The service-account key comes from GSC_SERVICE_ACCOUNT_JSON: the key's
 // JSON itself, or a path to the key file. Default window: 28 inclusive days ending three days before today in

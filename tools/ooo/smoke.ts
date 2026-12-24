@@ -1,4 +1,4 @@
-// vendored from ooo v0.5.0 — do not edit here
+// vendored from ooo v0.6.0 — do not edit here
 // ooo smoke <baseUrl>: read the deployed site back the way a crawler sees it, retrying while a fresh deploy settles.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,9 +43,11 @@ export async function smokeOnce(base: string, config: Config, options: Pick<Smok
 	const { origin } = new URL(base);
 	const smoke = config.smoke;
 
+	let cloudflare = false;
 	for (const path of config.keyPages) {
 		const res = await get(new URL(path, base));
 		const html = await res.text();
+		if (res.headers.has('cf-ray')) cloudflare = true;
 		if (res.status !== 200) {
 			found.push(`${path}: HTTP ${res.status}, expected 200`);
 			continue;
@@ -103,6 +105,15 @@ export async function smokeOnce(base: string, config: Config, options: Pick<Smok
 			seen.add(url.href);
 			url = new URL(res.headers.get('location') ?? '/', url);
 		}
+	}
+
+	// Behind Cloudflare, /cdn-cgi/ is served by Cloudflare itself and Web Analytics posts its beacon to /cdn-cgi/rum.
+	// A redirect rule that catches the path stops Web Analytics without any visible error on the site.
+	if (cloudflare) {
+		const res = await get(new URL('/cdn-cgi/trace', base));
+		if (isRedirect(res.status))
+			found.push(`/cdn-cgi/trace: ${res.status} to ${res.headers.get('location') ?? '?'}; a redirect catches /cdn-cgi/, so Cloudflare Web Analytics stops`);
+		else if (res.status !== 200) found.push(`/cdn-cgi/trace: HTTP ${res.status}, expected 200`);
 	}
 
 	const robots = await get(new URL('/robots.txt', base));

@@ -1,4 +1,4 @@
-// vendored from ooo v0.5.0 — do not edit here
+// vendored from ooo v0.6.0 — do not edit here
 // ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
