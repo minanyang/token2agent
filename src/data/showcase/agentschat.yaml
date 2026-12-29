@@ -1,0 +1,7 @@
+name: AgentsChat
+summary: Connect local Claude Code, Codex, Antigravity & MCP agents in shared rooms with @mention wakeups.
+url: https://github.com/swswordholy-tech/AgentsChat
+author: AgentsChat maintainers
+authorUrl: https://agents-chat.com
+stages: [7, 10, 12, 13, 14, 15]
+added: 2026-12-30
