@@ -1,4 +1,4 @@
-// vendored from ooo v0.6.0 — do not edit here
+// vendored from ooo v0.6.1 — do not edit here
 // ooo traffic [days] [--end <time>] [--output file.json] [--html file.html] [--inspect] [--save] [--from-store] [--store <dir>]
 // Who reads the site and what else fetches it, from the Cloudflare GraphQL Analytics API. Two sources count different
 // things: Web Analytics (the browser beacon, bots excluded) counts people; the zone's HTTP requests count everything
@@ -404,8 +404,9 @@ export type TrafficReport = ReturnType<typeof shape> & {
 
 // ---- Daily store ----
 // Cloudflare keeps full detail only for about a week: older days come back sampled about 1 in 10, and after about
-// 30 days not at all. Saving each complete UTC day once, while its detail is still there, keeps exact history that
-// reports can add up later. A saved day is never fetched again; its file records the sampling it was saved with.
+// 30 days not at all. Saving each complete UTC day while its detail is still there keeps exact history that
+// reports can add up later. A day is asked again only while it is recent (see saveDays); its file records the
+// sampling it was saved with.
 
 export type StoredDay = { schemaVersion: 1; host: string; date: string; collectedAt: string; raw: Raw };
 
@@ -425,9 +426,13 @@ export const windowDays = (end: string, days: number) => Array.from({ length: da
 
 /** Saves every retained day the store lacks, one day per query pair; returns the dates saved. */
 const RECHECK_DAYS = 7;
+// Web Analytics page loads can arrive more than a day late on a small site (a day saved the next morning with
+// 1 visit had 2 two days later, another had none and then 3), so the newest days are always asked again.
+const LATE_DAYS = 3;
 const coarseness = (d: Raw) => Math.max(...Object.values(sampling(d)).map((n) => n ?? 1));
 // About 1 in 1.0x is Cloudflare's normal near-exact answer; 1 in 2 or coarser is worth asking again.
 const rough = (d: Raw) => coarseness(d) >= 2 || missingPageLoads(d);
+const dayVisits = (d: Raw) => d.pages.reduce((n, r) => n + visits(r), 0);
 
 export async function saveDays(
 	collectDay: (from: string, to: string) => Promise<Raw>,
@@ -440,17 +445,19 @@ export async function saveDays(
 	if (!existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), '*\n');
 	const saved: string[] = [];
 	const recent = new Set(retainedDays(now).slice(-RECHECK_DAYS));
+	const late = new Set(retainedDays(now).slice(-LATE_DAYS));
 	for (const date of retainedDays(now)) {
 		const file = dayFile(dir, date);
 		let old: Raw | null = null;
 		if (existsSync(file)) {
 			// A day queried soon after it ends can come back sampled; Cloudflare answers exactly for about a week,
-			// so a recent day saved coarsely sampled (or without page loads) is asked again and kept if the answer is no coarser.
+			// so a recent day saved coarsely sampled (or without page loads) is asked again. The newest days are
+			// asked again anyway for late page loads. The answer is kept if it is no coarser and has no fewer visits.
 			old = (JSON.parse(readFileSync(file, 'utf8')) as StoredDay).raw;
-			if (!recent.has(date) || !rough(old)) continue;
+			if (!late.has(date) && !(recent.has(date) && rough(old))) continue;
 		}
 		const raw = await collectDay(`${date}T00:00:00Z`, `${shiftDate(date, 1)}T00:00:00Z`);
-		if (old && coarseness(raw) > coarseness(old)) continue;
+		if (old && (coarseness(raw) > coarseness(old) || dayVisits(raw) < dayVisits(old))) continue;
 		const day: StoredDay = { schemaVersion: 1, host, date, collectedAt: now.toISOString(), raw };
 		// Write then rename, so an interrupted run never leaves a half-written day that would be skipped forever.
 		writeFileSync(`${file}.tmp`, JSON.stringify(day) + '\n');
